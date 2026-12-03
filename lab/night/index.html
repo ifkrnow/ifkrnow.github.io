@@ -107,12 +107,12 @@ $('q').oninput=e=>{const q=e.target.value.replace(/\s+/g,'');if(q.length<2){$('h
 function recs(c,prot){const r=[];if(c.sex>=70||c.viol>=70)r.push('alarm');if(c.theft>=70)r.push('lock','win');if(c.viol>=70)r.push('bellcam');if(prot!==null&&prot<30)r.push('light');
  r.push('alarm','door','cam','whistle');return [...new Set(r)].slice(0,3)}
 const km=(a,b,c,d)=>Math.hypot((b-d)*88400,(a-c)*111000);
-function show(x){cur=x;mode='view';RD=null;RS={};const c=CR[x.ck],sg=SG[x.sido+'|'+x.sgg],noC=sg.site===0,noB=sg.bell===0;
+function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];const c=CR[x.ck],sg=SG[x.sido+'|'+x.sgg],noC=sg.site===0,noB=sg.bell===0;
  const prot=noC||!x.pop?null:camPct(x.cam/x.pop*1e3);
  const risk=.35*c.sex_pct+.25*c.viol_pct+.25*c.theft_pct+.15*c.fraud_pct,score=Math.round(.65*(100-risk)+.35*(prot??50));
  const g=score>=67?'A':score>=51?'B':score>=36?'C':score>=22?'D':'E';
  const rows=Object.keys(CK).map(k=>{const p=c[k+'_pct'];return `<div class="row"><span>${CK[k]}</span><span class="bar"><i class="${p>=70?'hi':''}" style="width:${Math.max(3,p)}%"></i></span><span class="lv">${LV(p)}</span></div>`}).join('');
- const rc=recs({sex:c.sex_pct,viol:c.viol_pct,theft:c.theft_pct},prot),canRoute=RT.includes(x.code);
+ const rc=recs({sex:c.sex_pct,viol:c.viol_pct,theft:c.theft_pct},prot),canRoute=true;
  $('res').innerHTML=`<section class="card head"><div class="grade">${g}</div><div><div class="place">${esc(x.sgg)} ${esc(x.dong)}</div><div class="sc">밤길 안전 점수 ${score} / 100</div><div class="sc">전국 3,554개 동네를 같은 기준으로 계산했어요</div></div></section>
  <section class="card"><h2>범죄 주의 · ${esc(x.ck)} 기준</h2>${rows}<p class="note">전국 230개 시·군·구 중 인구 대비 순위예요. 「높음」은 상위 30% 안이라는 뜻이에요.</p></section>
  <section class="card"><h2>지켜 주는 것 · ${esc(x.dong)}</h2><div class="kv">
@@ -131,7 +131,7 @@ function show(x){cur=x;mode='view';RD=null;RS={};const c=CR[x.ck],sg=SG[x.sido+'
   <div id="lmap" style="margin-top:10px"></div>
   <div class="leg"><span><i style="background:var(--cam)"></i>방범 CCTV</span><span><i style="background:var(--bell)"></i>안심 비상벨</span>${canRoute?'<span><i style="background:#16a34a"></i>밝은 길</span><span><i style="background:#64748b"></i>가장 빠른 길</span>':''}</div>
   <div id="rr"></div>
-  ${canRoute?'':'<p class="note">밝은 길 찾기는 시험판이라 관저2동·배곧1동·역삼1동에서만 돼요.</p>'}</section>
+  </section>
  <section class="card"><h2>${esc(x.dong)} 안심 비상벨</h2><ul class="blist" id="blist"><li class="empty">불러오는 중…</li></ul><p class="note">누르면 지도에서 위치를 보여 줘요. 비상벨을 누르면 관제센터나 경찰과 바로 통화할 수 있어요(연결 방식은 비상벨마다 달라요).</p></section>
  <section class="card"><h2>우리 동네 1순위 호신용품</h2>${rc.map((k,i)=>`<b>${SHOP[k][0]}</b><p class="why">${SHOP[k][2]}</p><a class="buy${i?' sub':''}" href="${L_(SHOP[k][1])}" target="_blank" rel="sponsored noopener">쿠팡에서 ${SHOP[k][0]} 보기</a>`).join('<div style="height:10px"></div>')}
   ${INAPP?'<p class="note">안 열리면 오른쪽 위 ⋯ → 외부 브라우저로 열기</p>':''}
@@ -155,8 +155,36 @@ function initMap(){if(map){map.remove();map=null}
   $('blist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const m=lay.bm[b.dataset.i];if(!m)return;$('lmap').scrollIntoView({behavior:'smooth',block:'center'});map.setView(m.getLatLng(),18);setTimeout(()=>m.openPopup(),400)})});
  map.on('click',ev=>{if(mode!=='route')return;const w=RS.a==null?'a':RS.b==null?'b':'a';if(w==='a'&&RS.b!=null){RS.mb&&map.removeLayer(RS.mb);RS.b=null;$('ob').value=''}setPt(w,ev.latlng.lat,ev.latlng.lng)})}
 function setMode(m){mode=m;$('res').querySelectorAll('.tg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
- if(m==='route'){$('rh').innerHTML='<b>어디서 어디까지</b> 걸어가세요?';$('od').hidden=false;if(!RD){fetch('r/'+cur.code+'.json').then(r=>r.json()).then(j=>{RD=j;RD.adj=RD.n.map(()=>[]);RD.e.forEach((e,i)=>{RD.adj[e[0]].push(i);RD.adj[e[1]].push(i)});comp()});fetch('r/'+cur.code+'.places.json').then(r=>r.json()).then(j=>{PL=j}).catch(()=>{PL=[]});odInit()}}
+ if(m==='route'){$('rh').innerHTML='<b>어디서 어디까지</b> 걸어가세요?';$('od').hidden=false;if(!RD&&!RD_LOADING)loadRoute(cur)}
  else{$('rh').textContent='파란 점(CCTV)이나 주황 점(비상벨)을 누르면 주소가 나와요.';$('od').hidden=true}}
+// 길 자료: 미리 만든 파일(r/<동코드>.json)이 있으면 그걸, 없으면 오픈스트리트맵(Overpass)에서 그 자리에서 받아 만듦
+let RD_LOADING=false;const OVP=['https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const HWC={primary:0,primary_link:0,secondary:0,secondary_link:0,tertiary:1,tertiary_link:1,residential:2,unclassified:2,living_street:2,pedestrian:2,service:3,footway:3,corridor:3,path:4,track:4,steps:4};
+async function ovp(q){for(const u of OVP){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(r.ok){const j=await r.json();if(j&&j.elements)return j}}catch(e){}}throw new Error('ovp')}
+async function loadRoute(x){RD_LOADING=true;const code=x.code;
+ try{const j=await fetch('r/'+code+'.json').then(r=>{if(!r.ok)throw 0;return r.json()});RD=j;PL=await fetch('r/'+code+'.places.json').then(r=>r.json()).catch(()=>[])}
+ catch{ $('rh').textContent='이 동네 길 자료를 지도 서버에서 받는 중이에요. 시험판이라 30초~1분 걸릴 수 있어요…';
+  try{RD=await buildRoute(x)}catch(e){RD=null;RD_LOADING=false;$('rh').textContent='길 자료를 받지 못했어요. 잠깐 뒤 다시 「밝은 길 찾기」를 눌러 주세요.';return}}
+ if(cur.code!==code){RD_LOADING=false;return}
+ RD.adj=RD.n.map(()=>[]);RD.e.forEach((e,i)=>{RD.adj[e[0]].push(i);RD.adj[e[1]].push(i)});comp();RD_LOADING=false;odInit();
+ $('rh').innerHTML='<b>어디서 어디까지</b> 걸어가세요?'}
+async function buildRoute(x){const g=GEO[x.code.slice(0,2)].g[x.code];let y0=90,x0=180,y1=-90,x1=-180;g.flat().forEach(([lo,la])=>{y0=Math.min(y0,la);y1=Math.max(y1,la);x0=Math.min(x0,lo);x1=Math.max(x1,lo)});
+ const m=.006,bb=[y0-m,x0-m,y1+m,x1+m],B=bb.join(','),kx=111320*Math.cos(x.lat*Math.PI/180),ky=110570;
+ const [rj,nj]=await Promise.all([ovp(`[out:json][timeout:60];way["highway"~"^(${Object.keys(HWC).join('|')})$"]["access"!~"private|no"](${B});out geom;`),
+  ovp(`[out:json][timeout:60];nwr["name"](${B});out center tags;`).catch(()=>({elements:[]}))]);
+ const P=PT[x.sggcode]||{c:[],b:[]},grid=a=>{const G=new Map();a.forEach(p=>{if(p[0]<bb[0]||p[0]>bb[2]||p[1]<bb[1]||p[1]>bb[3])return;const k=Math.floor(p[1]*kx/20)+','+Math.floor(p[0]*ky/20);(G.get(k)||G.set(k,[]).get(k)).push(p)});return G};
+ const GC=grid(P.c),GB=grid(P.b),near=(G,la,lo,S)=>{const X=lo*kx,Y=la*ky;for(let gx=Math.floor((X-30)/20);gx<=Math.floor((X+30)/20);gx++)for(let gy=Math.floor((Y-30)/20);gy<=Math.floor((Y+30)/20);gy++)for(const p of G.get(gx+','+gy)||[])if((p[1]*kx-X)**2+(p[0]*ky-Y)**2<=900)S.add(p)};
+ const NI=new Map(),n=[],e=[],id=(la,lo)=>{const k=la.toFixed(6)+','+lo.toFixed(6);if(!NI.has(k)){NI.set(k,n.length);n.push([+la.toFixed(6),+lo.toFixed(6)])}return NI.get(k)};
+ for(const w of rj.elements||[]){const hw=w.tags&&w.tags.highway,G=w.geometry;if(!G||!(hw in HWC))continue;
+  for(let i=1;i<G.length;i++){const a=G[i-1],b=G[i],L=Math.hypot((b.lon-a.lon)*kx,(b.lat-a.lat)*ky);if(L<.5)continue;const k=Math.max(1,Math.floor(L/15)),sc=new Set(),sb=new Set();
+   for(let t=0;t<=k;t++){const la=a.lat+(b.lat-a.lat)*t/k,lo=a.lon+(b.lon-a.lon)*t/k;near(GC,la,lo,sc);near(GB,la,lo,sb)}
+   e.push([id(a.lat,a.lon),id(b.lat,b.lon),+L.toFixed(1),sc.size,sb.size,HWC[hw]])}}
+ const RK=new Set(['residential','service','footway','tertiary','secondary','primary','unclassified','living_street','path','steps']),seen=new Set();PL=[];
+ for(const el of nj.elements||[]){const t=el.tags||{},nm=t['name:ko']||t.name;if(!nm||RK.has(t.highway))continue;const la=el.lat??el.center?.lat,lo=el.lon??el.center?.lon;if(la==null)continue;
+  let kd=t.railway?'역':t.public_transport||t.highway?'정류장':t.amenity==='school'||t.amenity==='university'?'학교':t.building==='apartments'||t.landuse==='residential'?'아파트':t.leisure?'공원':t.shop?'가게':t.amenity?'시설':t.building?'건물':'장소';
+  const k=nm+la.toFixed(3)+lo.toFixed(3);if(seen.has(k))continue;seen.add(k);PL.push([nm,kd,la,lo])}
+ P.c.concat(P.b).forEach(q=>{const a=q[q.length-1];if(a&&q[0]>=bb[0]&&q[0]<=bb[2]&&q[1]>=bb[1]&&q[1]<=bb[3]&&!seen.has(a)){seen.add(a);PL.push([a,'주소',q[0],q[1]])}});
+ if(!e.length)throw new Error('no roads');return {code:x.code,n,e,bb}}
 function comp(){const N=RD.n.length,c=new Int32Array(N).fill(-1);let best=-1,bn=0;for(let s=0;s<N;s++){if(c[s]>=0)continue;let n=0;const st=[s];c[s]=s;while(st.length){const u=st.pop();n++;for(const ei of RD.adj[u]){const e=RD.e[ei],v=e[0]===u?e[1]:e[0];if(c[v]<0){c[v]=s;st.push(v)}}}if(n>bn){bn=n;best=s}}RD.main=i=>c[i]===best}
 function nearest(lat,lon){let b=0,bd=1e18;RD.n.forEach(([a,o],i)=>{if(!RD.main(i))return;const d=(a-lat)**2+((o-lon)*.82)**2;if(d<bd){bd=d;b=i}});return b}
 let PL=[],PT_={};
