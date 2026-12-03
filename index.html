@@ -1179,13 +1179,15 @@ function prog(items){curItems=items;const n=items.filter(t=>S.done.has(t)).lengt
   renderShop(items)}
 
 // 위기별 1순위 준비물 (COUPANG 표의 키) — 결과 카드 바로 아래에 하나만
-const PICK={war:['조리 없이 먹는 비상식량 3일치','대피소에서 사흘을 버틸 식량부터.'],apt:['손전등 · 여분 건전지','정전된 지하주차장, 불빛이 먼저예요.'],
-  out:['랜턴 (촛불 대신, 화재 예방)','촛불은 불이 나기 쉬워요. 랜턴이 1순위.'],quake:['큰 가구·냉장고 고정','지진 때 가장 많이 다치는 건 넘어지는 가구예요.'],
-  gas:['방독면 또는 마스크 · 젖은 수건','가스는 아래로 고여요. 얼굴부터 막아야 해요.'],nuke:['창문·문틈 막을 테이프 · 비닐','바깥 공기가 집 안으로 못 들어오게 틈부터.'],
-  tsu:['방수 가방에 신분증·약','대피할 때 신분증과 약이 젖지 않게.'],fire:['젖은 수건 · 낮은 자세로 연기 피하기','불보다 연기가 먼저 덮쳐요.'],
-  pand:['해열제 · 체온계','열이 나면 집에서 먼저 확인해요.'],cyber:['휴대용 라디오 · 보조배터리','폰·인터넷이 멈추면 소식은 라디오로.']};
+const PICK={war:['pick:장기보관 비상식량 세트','jaEyoCpgZg','대피소에서 버틸 식량, 오래 두고 먹는 것으로.'],apt:['pick:충전식 대용량 랜턴','jaEyG9UNem','정전된 지하주차장, 불빛이 먼저예요.'],
+  out:['pick:캠핑용 파워뱅크','jaEyd1peVw','사흘 정전이면 폰·조명·전기장판이 다 멈춰요.'],quake:['pick:재난 생존 배낭','jaEys3qEGy','흔들리면 바로 들고 나갈 가방 하나.'],
+  gas:['pick:화생방 방독면','jaEyCqvthQ','가스는 아래로 고여요. 얼굴부터 막아야 해요.'],nuke:['pick:개인용 방사선 측정기','jaEyiTdaIm','우리 동네 수치를 숫자로 직접 볼 수 있어요.'],
+  tsu:['pick:성인용 구명조끼','jaEyxRK4om','물이 덮치면 몸을 띄우는 게 먼저예요.'],fire:['pick:방연 마스크','jaEyLLhzvo','불보다 연기가 먼저 덮쳐요. 가족 수만큼.'],
+  pand:['pick:비접촉 체온계','jaEyU1v5DU','닿지 않고 가족 열을 먼저 확인해요.'],cyber:['pick:태양광 재난 라디오','jaEyQmyree','폰이 멈추면 소식은 라디오로, 충전은 햇빛으로.']};
+// 1순위 준비물은 단가 높은 물건 전용 파트너스 링크 (12/3)
+Object.values(PICK).forEach(([k,code])=>{COUPANG[k]={kw:k.slice(5),url:'https://link.coupang.com/a/'+code}});
 function renderPick(){const box=$('pick'),p=PICK[S.c],t=p&&p[0];if(!t||!shopUrl(t)){box.hidden=true;return}
-  box.innerHTML=`<small>${CRISIS[S.c].name} · 1순위 준비물</small><b>${COUPANG[t].kw}</b><p>${p[1]}</p>`;
+  box.innerHTML=`<small>${CRISIS[S.c].name} · 1순위 준비물</small><b>${COUPANG[t].kw}</b><p>${p[2]}</p>`;
   box.append(buyLink(t,`쿠팡에서 ${COUPANG[t].kw} 보기`,'pick'));
   if(INAPP)box.insertAdjacentHTML('beforeend','<p class="extip">안 열리면 오른쪽 위 ⋯ → 외부 브라우저로 열기</p>');
   box.insertAdjacentHTML('beforeend','<p class="note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>');box.hidden=false}
