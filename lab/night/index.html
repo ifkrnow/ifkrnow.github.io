@@ -275,7 +275,9 @@ async function loadRoute(x){RD_LOADING=true;const code=x.code;
  RD.adj=RD.n.map(()=>[]);RD.e.forEach((e,i)=>{RD.adj[e[0]].push(i);RD.adj[e[1]].push(i)});comp();RD_LOADING=false;odInit();
  $('rh').innerHTML='<b>어디서 어디까지</b> 걸어가세요?'}
 // 미리 만든 시·군·구 길 그물(g/) → 길 칸마다 30m 안 CCTV·비상벨 수를 여기서 계산
-function fromG(j,x){const [oy,ox]=j.o,n=[];for(let i=0;i<j.n.length;i+=2)n.push([oy+j.n[i]/1e5,ox+j.n[i+1]/1e5]);
+function unG(j){if(j.v!==2)return;const N=j.n;for(let i=2;i<N.length;i++)N[i]+=N[i-2];const E=[],R=j.e;let last=0;
+ for(let i=0;i<R.length;){const c=R[i],m=R[i+1];let p=last+R[i+2];for(let k=1;k<m;k++){const q=p+R[i+2+k];E.push(p,q,c);p=q}last=p;i+=2+m}j.e=E}
+function fromG(j,x){unG(j);const [oy,ox]=j.o,n=[];for(let i=0;i<j.n.length;i+=2)n.push([oy+j.n[i]/1e5,ox+j.n[i+1]/1e5]);
  const kx=111320*Math.cos(x.lat*Math.PI/180),ky=110570,bb=j.bb,P=PT[x.sggcode]||{c:[],b:[]};
  const grid=a=>{const G=new Map();a.forEach(p=>{const k=Math.floor(p[1]*kx/20)+','+Math.floor(p[0]*ky/20);(G.get(k)||G.set(k,[]).get(k)).push(p)});return G};
  const GC=grid(P.c),GB=grid(P.b),cnt=(G,la,lo,S)=>{const X=lo*kx,Y=la*ky;for(let gx=Math.floor((X-30)/20);gx<=Math.floor((X+30)/20);gx++)for(let gy=Math.floor((Y-30)/20);gy<=Math.floor((Y+30)/20);gy++)for(const p of G.get(gx+','+gy)||[])if((p[1]*kx-X)**2+(p[0]*ky-Y)**2<=900)S.add(p)};
