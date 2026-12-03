@@ -54,13 +54,6 @@ h2{font-size:17px;margin:0 0 10px}
 .share{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.share button{min-height:50px;border-radius:12px;border:1px solid var(--ink);background:none;color:var(--ink);font:800 15px "Noto Sans KR",sans-serif;cursor:pointer}
 .share button.pri{background:var(--brand);border-color:var(--brand);color:#fff}
 .cardv{margin-top:12px}.cardv img{width:100%;border-radius:14px;display:block}
-#res.q>section:not(#quiz){display:none}
-.qz h2{font-size:22px;line-height:1.35}.qz .ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.qz .ops button{min-height:60px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:800 20px "Noto Sans KR",sans-serif;cursor:pointer}
-.qz .ops button.ok{background:#16a34a;border-color:#16a34a;color:#fff}.qz .ops button.no{border-color:#dc2626;color:#dc2626}
-.qz .skip{background:none;border:0;color:var(--sub);font:14px "Noto Sans KR",sans-serif;text-decoration:underline;margin-top:10px;cursor:pointer;min-height:44px}
-.qz .ans{margin-top:12px;font-size:16px;line-height:1.6}.qz .ans b.big{font-size:30px;display:block}
-.qz .go{width:100%;margin-top:12px;min-height:50px;border-radius:12px;border:0;background:var(--brand);color:#fff;font:800 16px "Noto Sans KR",sans-serif;cursor:pointer}
 #lmap.night .leaflet-tile-pane{filter:brightness(.32) saturate(.4)}
 .walkb{width:100%;min-height:50px;margin-top:12px;border-radius:12px;border:1px solid #4ade80;background:none;color:#4ade80;font:800 16px "Noto Sans KR",sans-serif;cursor:pointer}
 .wstat{margin-top:10px;padding:12px 14px;border-radius:12px;background:#0b0f0c;border:1px solid var(--line);font-size:15px;line-height:1.6;min-height:52px}
@@ -152,40 +145,36 @@ const face=g=>charSVG(g==='E'?'D':g);
 const WHO=[['혼자',0],['아이와 함께',-6],['어르신과 함께',-6]],TIME=[['저녁 8시',8],['밤 11시',0],['새벽 2시',-10]];
 const SAFE='https://www.sexoffender.go.kr/';
 const SIT={
- home:{n:'밤길 귀갓길',f:d=>.55*(100-(.5*d.sex+.5*d.viol))+.45*d.pro,ti:1,
-  why:d=>[`성범죄 주의 ${LV(d.sex)} · 강력·폭력 ${LV(d.viol)} (${d.ck} 기준)`,`방범 CCTV ${d.camT} · 비상벨 ${d.bell}개`],
-  tip:['밝은 큰길로, 이어폰은 한쪽만 끼고 걸어요.','위급하면 112에 전화하고 말하기 어려우면 버튼을 「똑똑」 두드려요.','일부 지자체(서울 등)는 「안심귀가 스카우트」가 집까지 같이 걸어 줘요. 구청에 물어보세요.'],
+ sex:{n:'성범죄',f:d=>.55*(100-d.sex)+.45*d.pro,ti:1,
+  why:d=>[`성범죄 주의 ${LV(d.sex)} (${d.ck} 기준, 인구 대비)`,`방범 CCTV ${d.camT} · 안심 비상벨 ${d.bell}${d.bell==='–'?'':'개'}`],
+  tip:['밤에는 밝은 큰길로, 이어폰은 한쪽만 끼고 걸어요.','누가 따라오면 집으로 가지 말고(집을 알려 주게 돼요) 편의점이나 「아동·여성 안전지킴이집」으로 들어가요.','위급하면 112에 전화하고, 말하기 어려우면 버튼을 「똑똑」 두드려요.','일부 지자체(서울 등)는 「안심귀가 스카우트」가 집까지 같이 걸어 줘요. 구청에 물어보세요.'],
   shop:['alarm','light'],links:[[SAFE,'우리 동네 성범죄자 확인하기 (성범죄자 알림e)']]},
- follow:{n:'누가 따라오는 것 같을 때',f:d=>.3*(100-d.viol)+.7*d.pro,ti:1,
-  why:d=>[`가까운 비상벨 ${d.bell?d.bell+'개':'없음'} · 방범 CCTV ${d.camT}`,`강력·폭력 주의 ${LV(d.viol)} (${d.ck} 기준)`],
-  tip:['사람이 있는 편의점·가게로 먼저 들어가요. 「아동·여성 안전지킴이집」 스티커가 붙은 곳이 있어요.','비상벨을 누르면 관제센터나 경찰과 바로 연결돼요.','집으로 바로 가지 말고(집을 알려 주게 돼요) 밝은 곳에서 112에 신고해요.'],
-  shop:['whistle','alarm'],links:[[SAFE,'우리 동네 성범죄자 확인하기 (성범죄자 알림e)']]},
- empty:{n:'여행 간 사이 빈집',f:d=>.75*(100-d.theft)+.25*d.cam,ti:0,
+ rob:{n:'강도',f:d=>.5*(100-(.6*d.rob+.4*d.viol))+.5*d.pro,ti:1,
+  why:d=>[`강도 주의 ${LV(d.rob)} · 강력범죄 ${LV(d.viol)} (${d.ck} 기준)`,`가까운 비상벨 ${d.bell==='–'?'자료 없음':d.bell+'개'} · 방범 CCTV ${d.camT}`],
+  tip:['밤길에 휴대폰·지갑·명품 가방을 드러내지 않아요.','강도를 만나면 버티지 말고 물건부터 줘요. 몸이 먼저예요. 그다음 112.','택배·점검이라며 문을 열라 하면 인터폰으로 먼저 보고, 관리사무소·회사에 전화로 확인해요.','현관문은 보조 잠금까지 걸고, 혼자 있다는 걸 알리지 마세요.'],
+  shop:['alarm','door','bellcam'],links:[]},
+ asl:{n:'폭행',f:d=>.5*(100-d.asl)+.5*d.pro,ti:1,
+  why:d=>[`폭행·상해 주의 ${LV(d.asl)} (${d.ck} 기준, 인구 대비)`,`방범 CCTV ${d.camT} · 비상벨 ${d.bell}${d.bell==='–'?'':'개'}`],
+  tip:['시비가 붙으면 대꾸하지 말고 그 자리를 떠요. 이기는 것보다 피하는 게 안전해요.','술집이 몰린 거리는 새벽에 특히 조심해요.','맞았다면 바로 112, 병원에서 진단서를 받아 두고 근처 CCTV 위치를 기억해요(증거가 돼요).'],
+  shop:['whistle','alarm'],links:[]},
+ theft:{n:'절도·빈집털이',f:d=>.75*(100-d.theft)+.25*d.cam,ti:0,
   why:d=>[`절도 주의 ${LV(d.theft)} (${d.ck} 기준)`,`주민 1천 명당 CCTV ${d.camR}`],
   tip:['여행 전 가까운 지구대·파출소에 「빈집 사전 신고」를 하면 순찰을 더 돌아 줘요(지역마다 운영 방식이 달라요).','택배·우편물이 쌓이지 않게 멈추거나 이웃에게 부탁해요.','창문과 베란다 잠금을 꼭 확인해요. 저층은 창문이 제일 약해요.'],
   shop:['win','lock','cam'],links:[]},
- door:{n:'택배·점검이라며 초인종',f:d=>100-(.5*d.viol+.5*d.sex),ti:1,
-  why:d=>[`강력·폭력 주의 ${LV(d.viol)} · 성범죄 주의 ${LV(d.sex)} (${d.ck} 기준)`,'모르는 사람이 문을 열게 하는 수법은 동네와 상관없이 많아요.'],
-  tip:['문 열기 전에 인터폰·도어뷰로 먼저 봐요.','택배는 「문 앞에 두세요」, 가스·전기 점검은 관리사무소나 회사에 먼저 전화로 확인해요.','혼자 있다는 걸 알리지 마세요. 「가족이 지금 나가요」처럼 말해요.'],
-  shop:['bellcam','door'],links:[[SAFE,'우리 동네 성범죄자 확인하기 (성범죄자 알림e)']]},
- park:{n:'주차장에서 차까지',f:d=>.5*(100-(.5*d.viol+.5*d.theft))+.5*d.pro,ti:1,
-  why:d=>[`비상벨 ${d.bell}개 · 방범 CCTV ${d.camT}`,`강력·폭력 ${LV(d.viol)} · 절도 ${LV(d.theft)} (${d.ck} 기준)`],
-  tip:['차 열쇠를 미리 손에 쥐고, 타자마자 문을 잠가요.','지하주차장은 비상벨 위치를 미리 봐 둬요(보통 기둥에 있어요).','차 안이나 뒷좌석을 한 번 보고 타요.'],
-  shop:['alarm','light'],links:[]},
- scam:{n:'문자·전화 사기',f:d=>100-d.fraud,ti:0,
+ fraud:{n:'사기',f:d=>100-d.fraud,ti:0,
   why:d=>[`사기 주의 ${LV(d.fraud)} (${d.ck} 기준, 전국 상위 ${100-d.fraud}%)`,'택배 주소 확인·자녀 사칭·검찰 사칭 문자가 가장 흔해요.'],
   tip:['문자 속 링크는 누르지 말고, 가족이 돈을 보내 달라면 꼭 전화로 확인해요.','스미싱 의심 문자는 118(한국인터넷진흥원)에 물어봐요.','돈을 보냈다면 바로 112나 은행에 「지급정지」를 요청해요. 금융감독원 1332에서도 도와줘요.'],
   shop:[],links:[]}};
-let ST={s:'home',w:0,t:1},CX=null;
+let ST={s:'sex',w:0,t:1},CX=null;
 const bellPct=(()=>{let f=null;return x=>{if(!f){const v=DD.filter(d=>d.pop>500).map(d=>d.bell/d.pop*1e3).sort((a,b)=>a-b);f=y=>Math.round(100*v.filter(q=>q<y).length/(v.length-1))}return f(x)}})();
 // 동네 자료: 범죄(구) + CCTV·비상벨(동, 주민 수 대비 전국 순위). 자료 미등록 시군구는 가운데값 50
 function dat(x){const c=CR[x.ck],sg=SG[x.sido+'|'+x.sgg],noC=sg.site===0,noB=sg.bell===0,cam=noC||!x.pop?50:camPct(x.cam/x.pop*1e3),bp=noB||!x.pop?50:bellPct(x.bell/x.pop*1e3);
- return {sex:c.sex_pct,viol:c.viol_pct,theft:c.theft_pct,fraud:c.fraud_pct,cam,pro:.6*cam+.4*bp,bell:noB?'–':x.bell,camT:noC?'자료 미등록':x.cam.toLocaleString()+'대',camR:noC?'자료 미등록':(x.cam/x.pop*1e3).toFixed(1)+'대',ck:x.ck}}
+ return {sex:c.sex_pct,viol:c.viol_pct,theft:c.theft_pct,fraud:c.fraud_pct,rob:c.rob_pct??c.viol_pct,asl:c.asl_pct??c.viol_pct,cam,pro:.6*cam+.4*bp,bell:noB?'–':x.bell,camT:noC?'자료 미등록':x.cam.toLocaleString()+'대',camR:noC?'자료 미등록':(x.cam/x.pop*1e3).toFixed(1)+'대',ck:x.ck}}
 // 상황마다 전국 동네 점수 분포로 등급 나누기: A 상위 20%·B 25%·C 25%·D 20%·E 10% (혼자·밤 11시 기준)
 const CUT={};function cut(k){if(CUT[k])return CUT[k];const v=DD.filter(d=>d.pop>500).map(d=>SIT[k].f(dat(d))).sort((a,b)=>a-b),q=p=>v[Math.floor(p*(v.length-1))];const c=[q(.8),q(.55),q(.3),q(.1)];c.v=v;return CUT[k]=c}
 function renderSit(){const {x}=CX,S_=SIT[ST.s],d=dat(x);
- let sc=S_.f(d)+(S_.ti?TIME[ST.t][1]:0)+(ST.s==='scam'?(ST.w===2?-10:0):WHO[ST.w][1]);sc=Math.max(1,Math.min(99,Math.round(sc)));
- const C_=cut(ST.s),raw=S_.f(d)+(S_.ti?TIME[ST.t][1]:0)+(ST.s==='scam'?(ST.w===2?-10:0):WHO[ST.w][1]),g=raw>=C_[0]?'A':raw>=C_[1]?'B':raw>=C_[2]?'C':raw>=C_[3]?'D':'E',cond=`${S_.n} · ${WHO[ST.w][0]}${S_.ti?' · '+TIME[ST.t][0]:''}`;
+ let sc=S_.f(d)+(S_.ti?TIME[ST.t][1]:0)+(ST.s==='fraud'?(ST.w===2?-10:0):WHO[ST.w][1]);sc=Math.max(1,Math.min(99,Math.round(sc)));
+ const C_=cut(ST.s),raw=S_.f(d)+(S_.ti?TIME[ST.t][1]:0)+(ST.s==='fraud'?(ST.w===2?-10:0):WHO[ST.w][1]),g=raw>=C_[0]?'A':raw>=C_[1]?'B':raw>=C_[2]?'C':raw>=C_[3]?'D':'E',cond=`${S_.n} · ${WHO[ST.w][0]}${S_.ti?' · '+TIME[ST.t][0]:''}`;
  $('head').innerHTML=`<div class="grade">${g}</div><div class="who">${face(g)}</div><div><div class="place">${esc(x.sgg)} ${esc(x.dong)}</div><div class="sc">${esc(cond)}</div><div class="sc">전국 동네를 100곳으로 치면 안전한 순서로 ${Math.max(1,Math.min(100,Math.round(100*C_.v.filter(q=>q>raw).length/C_.v.length)+1))}번째</div></div>`;
  const shop=S_.shop.map((k,i)=>`<b>${SHOP[k][0]}</b><p class="why">${SHOP[k][2]}</p><a class="buy${i?' sub':''}" href="${L_(SHOP[k][1])}" target="_blank" rel="sponsored noopener">쿠팡에서 ${SHOP[k][0]} 보기</a>`).join('<div style="height:10px"></div>');
  $('sit').innerHTML=`<h2>왜 ${g}등급?</h2><ul class="why2">${S_.why(d).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
@@ -216,28 +205,9 @@ async function makeCard(){const W=1080,H=1920,cv=document.createElement('canvas'
 async function saveCard(){if(!CARD)return;const b=await makeCard(),u=URL.createObjectURL(b),name='밤길_'+CARD.place.replace(/\s+/g,'_')+'_'+CARD.g+'.png';
  try{const f=new File([b],name,{type:'image/png'});if(!INAPP&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
  $('cardv').innerHTML=`<img src="${u}" alt="결과 카드"><p class="note">${INAPP?'카드를 길게 눌러 사진에 저장하세요.':'카드를 길게 누르거나 오른쪽 클릭해서 저장하세요.'}</p>`;$('cardv').hidden=false;$('cardv').scrollIntoView({behavior:'smooth',block:'center'})}
-async function sendLink(){if(!CARD)return;const t=`우리 동네 「${CARD.cond.split(' · ')[0]}」 등급은 ${CARD.g}래. 너희 동네는?`,u=SITE;
+async function sendLink(){if(!CARD)return;const t=`우리 동네 「${CARD.cond.split(' · ')[0]}」 안전 등급은 ${CARD.g}래. 너희 동네는?`,u=SITE;
  try{if(navigator.share){await navigator.share({title:'우리 동네 밤길 지도',text:t,url:u});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(t+' '+u);$('bsend').textContent='링크를 복사했어요'}catch{$('bsend').textContent='주소: '+u}}
-// ── CCTV 몇 대일까? 결과 보기 전에 맞히기 ──
-function quizHTML(x){const v=x.cam,r=n=>{const d=10**Math.max(0,String(Math.round(n)).length-2);return Math.max(1,Math.round(n/d)*d)};
- const f=[.3,.55,1.7,2.6].sort(()=>Math.random()-.5),ops=[v];for(const k of f){const o=r(v*k);if(ops.length<4&&!ops.some(z=>Math.abs(z-o)/v<.15))ops.push(o)}
- ops.sort(()=>Math.random()-.5);QV={ops,v};
- return `<section class="card qz" id="quiz"><p class="sc">결과 보기 전에, 하나만 맞혀 보세요</p><h2>${esc(x.dong)}에는<br>방범 CCTV가 몇 대 있을까요?</h2>
- <div class="ops">${ops.map(o=>`<button type="button" data-v="${o}">${o.toLocaleString()}대</button>`).join('')}</div><div class="ans" id="qans" hidden></div>
- <button class="skip" id="qskip" type="button">건너뛰고 결과 보기</button></section>`}
-let QV=null;
-function quizInit(x){const done=()=>{$('res').classList.remove('q');if(map){map.invalidateSize();lay.b&&map.fitBounds(lay.b.getBounds(),{padding:[16,16]})}};
- $('qskip').onclick=()=>{$('quiz').remove();done()};
- $('quiz').querySelectorAll('.ops button').forEach(b=>b.onclick=()=>{if(!$('qans').hidden)return;const pick=+b.dataset.v,ok=pick===QV.v;
-  $('quiz').querySelectorAll('.ops button').forEach(z=>{z.disabled=true;if(+z.dataset.v===QV.v)z.classList.add('ok');else if(z===b)z.classList.add('no')});
-  const per=x.cam/x.pop*1e3,rk=Math.max(1,100-camPct(per));
-  $('qans').innerHTML=`<b class="big">${ok?'정답이에요!':'아쉬워요. 정답은 '+QV.v.toLocaleString()+'대'}</b>
-   주민 1천 명당 <b>${per.toFixed(1)}대</b>예요. 전국 동네 가운데값은 13.8대예요.<br>
-   전국 동네를 100곳으로 치면 CCTV가 많은 순서로 <b>${rk}번째</b>예요.${x.bell?`<br>안심 비상벨은 <b>${x.bell}개</b> 있어요.`:''}
-   <button class="go" id="qgo" type="button">우리 동네 밤길 등급 보기</button>`;
-  $('qans').hidden=false;$('qskip').hidden=true;$('qgo').onclick=()=>{done();$('quiz').scrollIntoView({behavior:'smooth',block:'start'})};
-  try{gtag('event','cctv_quiz',{ok})}catch(e){}})}
 // ── 밤에 이 길 걸어 보기: 밝은 길을 따라 점이 걸어가며 CCTV·비상벨을 켜고, CCTV 없는 구간을 알려 줌 ──
 let WK=null;
 function stopWalk(){if(!WK)return;cancelAnimationFrame(WK.raf);WK.g&&map.removeLayer(WK.g);[lay.c,lay.e].forEach(l=>l&&!map.hasLayer(l)&&l.addTo(map));$('lmap').classList.remove('night');WK=null}
@@ -284,8 +254,7 @@ function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];const c=
  const g=score>=67?'A':score>=51?'B':score>=36?'C':score>=22?'D':'E';
  const rows=Object.keys(CK).map(k=>{const p=c[k+'_pct'];return `<div class="row"><span>${CK[k]}</span><span class="bar"><i class="${p>=70?'hi':''}" style="width:${Math.max(3,p)}%"></i></span><span class="lv">${LV(p)}</span></div>`}).join('');
  const rc=recs({sex:c.sex_pct,viol:c.viol_pct,theft:c.theft_pct},prot),canRoute=true;
- const QZ=!noC&&x.cam>0&&x.pop>500;
- $('res').innerHTML=(QZ?quizHTML(x):'')+`<section class="card"><h2>어떤 상황인가요?</h2><div class="sits" id="sits">${Object.entries(SIT).map(([k,v])=>`<button data-s="${k}" aria-pressed="${k===ST.s}">${v.n}</button>`).join('')}</div>
+ $('res').innerHTML=`<section class="card"><h2>어떤 범죄가 걱정되세요?</h2><p class="note" style="margin:0 0 8px">범죄마다 동네 등급이 달라져요.</p><div class="sits" id="sits">${Object.entries(SIT).map(([k,v])=>`<button data-s="${k}" aria-pressed="${k===ST.s}">${v.n}</button>`).join('')}</div>
   <div class="opt"><select id="sw" aria-label="누구와">${WHO.map((w,i)=>`<option value="${i}"${i===ST.w?' selected':''}>${w[0]}</option>`).join('')}</select><select id="stm" aria-label="시간">${TIME.map((t,i)=>`<option value="${i}"${i===ST.t?' selected':''}>${t[0]}</option>`).join('')}</select></div></section>
  <section class="card head" id="head"></section>
  <section class="card"><div class="share"><button class="pri" id="bsave" type="button">결과 카드 저장</button><button id="bsend" type="button">친구에게 보내기</button></div><div class="cardv" id="cardv" hidden></div></section>
@@ -312,7 +281,7 @@ function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];const c=
 `;
  $('res').hidden=false;CX={x,c,prot,noC,noB};$('sits').querySelectorAll('button').forEach(b=>b.onclick=()=>{ST.s=b.dataset.s;$('sits').querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z===b));renderSit()});
  $('sw').onchange=e=>{ST.w=+e.target.value;renderSit()};$('stm').onchange=e=>{ST.t=+e.target.value;renderSit()};renderSit();
- $('bsave').onclick=saveCard;$('bsend').onclick=sendLink;$('res').classList.toggle('q',QZ);if(QZ)quizInit(x);
+ $('bsave').onclick=saveCard;$('bsend').onclick=sendLink;
  $('res').querySelectorAll('.tg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
  $('res').scrollIntoView({behavior:'smooth',block:'start'});initMap()}
 const get=(o,k,u)=>o[k]?Promise.resolve(o[k]):fetch(u).then(r=>r.json()).then(j=>o[k]=j).catch(()=>null);
