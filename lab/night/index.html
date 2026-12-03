@@ -169,7 +169,7 @@ async function loadRoute(x){RD_LOADING=true;const code=x.code;
  RD.adj=RD.n.map(()=>[]);RD.e.forEach((e,i)=>{RD.adj[e[0]].push(i);RD.adj[e[1]].push(i)});comp();RD_LOADING=false;odInit();
  $('rh').innerHTML='<b>어디서 어디까지</b> 걸어가세요?'}
 async function buildRoute(x){const g=GEO[x.code.slice(0,2)].g[x.code];let y0=90,x0=180,y1=-90,x1=-180;g.flat().forEach(([lo,la])=>{y0=Math.min(y0,la);y1=Math.max(y1,la);x0=Math.min(x0,lo);x1=Math.max(x1,lo)});
- const m=.006,bb=[y0-m,x0-m,y1+m,x1+m],B=bb.join(','),kx=111320*Math.cos(x.lat*Math.PI/180),ky=110570;
+ const m=.01,bb=[y0-m,x0-m,y1+m,x1+m],B=bb.join(','),kx=111320*Math.cos(x.lat*Math.PI/180),ky=110570;
  const [rj,nj]=await Promise.all([ovp(`[out:json][timeout:60];way["highway"~"^(${Object.keys(HWC).join('|')})$"]["access"!~"private|no"](${B});out geom;`),
   ovp(`[out:json][timeout:60];nwr["name"](${B});out center tags;`).catch(()=>({elements:[]}))]);
  const P=PT[x.sggcode]||{c:[],b:[]},grid=a=>{const G=new Map();a.forEach(p=>{if(p[0]<bb[0]||p[0]>bb[2]||p[1]<bb[1]||p[1]>bb[3])return;const k=Math.floor(p[1]*kx/20)+','+Math.floor(p[0]*ky/20);(G.get(k)||G.set(k,[]).get(k)).push(p)});return G};
@@ -208,7 +208,7 @@ function odInit(){$('gobtn').onclick=()=>{if(!RD||!RD.main){$('rh').textContent=
  inp.onblur=()=>setTimeout(()=>box.style.display='none',400);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();resolve(w)}}})}
 // 「길 찾기」 버튼·엔터: 후보를 안 골랐으면 쓴 글자와 가장 맞는 장소로
 function best(t){const q=norm(t);if(q.length<2)return null;const RK={'역':0,'학교':1,'아파트':2,'공원':3,'시설':4,'병원':4,'건물':5,'가게':6,'명소':6,'사무실':7,'지역':7,'장소':8,'정류장':9,'주소':10};return PL.filter(x=>norm(x[0]).includes(q)).sort((a,b)=>(norm(b[0])===q)-(norm(a[0])===q)||(RK[a[1]]??8)-(RK[b[1]]??8)||a[0].length-b[0].length)[0]||null}
-function resolve(only){for(const w of only?[only]:['a','b']){if(RS[w]!=null&&RS['l'+w]===$(w==='a'?'oa':'ob').value)continue;const t=$(w==='a'?'oa':'ob').value,x=best(t);if(!x){if(t.trim())$('rh').textContent=`「${t}」을(를) 이 근처에서 못 찾았어요. 다른 이름으로 쓰거나 지도에서 눌러 주세요.`;continue}setPt(w,x[2],x[3],x[0])}}
+async function resolve(only){for(const w of only?[only]:['a','b']){if(RS[w]!=null&&RS['l'+w]===$(w==='a'?'oa':'ob').value)continue;const t=$(w==='a'?'oa':'ob').value;let x=best(t);if(!x&&t.trim().length>1){const b=RD.bb;try{const j=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:t,format:'jsonv2',countrycodes:'kr',limit:1,'accept-language':'ko',viewbox:`${b[1]},${b[2]},${b[3]},${b[0]}`,bounded:1})).then(r=>r.json());if(j[0])x=[j[0].name||t,'검색',+j[0].lat,+j[0].lon]}catch{}}if(!x){if(t.trim())$('rh').textContent=`「${t}」을(를) 이 근처에서 못 찾았어요. 다른 이름으로 쓰거나 지도에서 눌러 주세요.`;continue}setPt(w,x[2],x[3],x[0])}}
 function clearRoute(){['ma','mb','lf','ls'].forEach(k=>RS[k]&&map.removeLayer(RS[k]));$('rr').innerHTML=''}
 function dij(w){const N=RD.n.length,dist=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),pe=new Int32Array(N).fill(-1),H=[[0,RS.a]];dist[RS.a]=0;
  const push=v=>{H.push(v);let i=H.length-1;while(i){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
