@@ -175,7 +175,7 @@ function odInit(){[['oa','sa','a'],['ob','sb','b']].forEach(([i,sg,w])=>{let tm;
   const RK={'역':0,'학교':1,'아파트':2,'공원':3,'시설':4,'병원':4,'건물':5,'가게':6,'명소':6,'사무실':7,'지역':7,'장소':8,'정류장':9,'주소':10},sn=new Set();
   const loc=PL.filter(x=>norm(x[0]).includes(q)).sort((a,b)=>(norm(b[0])===q)-(norm(a[0])===q)||(RK[a[1]]??8)-(RK[b[1]]??8)||a[0].length-b[0].length).filter(x=>!sn.has(x[0])&&sn.add(x[0])).slice(0,8);render(loc);
   if(loc.length<3)tm=setTimeout(()=>{const b=RD.bb;fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:inp.value,format:'jsonv2',countrycodes:'kr',limit:5,'accept-language':'ko',viewbox:`${b[1]},${b[2]},${b[3]},${b[0]}`,bounded:1}))
-   .then(r=>r.json()).then(j=>render(loc.concat(j.map(x=>[x.name||x.display_name.split(',')[0],'검색',+x.lat,+x.lon])).slice(0,8))).catch(()=>{})},700)};
+   .then(r=>r.json()).then(j=>{const all=loc.concat(j.map(x=>[x.name||x.display_name.split(',')[0],'검색',+x.lat,+x.lon])).slice(0,8);if(all.length)render(all);else{box.innerHTML='<p class="note" style="padding:10px 12px;margin:0">이 근처에서 못 찾았어요. 다른 이름으로 써 보거나 지도에서 직접 눌러 주세요.</p>';box.style.display='block'}}).catch(()=>{})},700)};
  inp.onblur=()=>setTimeout(()=>box.style.display='none',200)})}
 function clearRoute(){['ma','mb','lf','ls'].forEach(k=>RS[k]&&map.removeLayer(RS[k]));$('rr').innerHTML=''}
 function dij(w){const N=RD.n.length,dist=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),pe=new Int32Array(N).fill(-1),H=[[0,RS.a]];dist[RS.a]=0;
