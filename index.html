@@ -181,6 +181,9 @@ body.has-menu .dock{background:linear-gradient(transparent,var(--bg) 14px)}
 .sharebox .row2 button{background:var(--bg)}.sharebox .igbtn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--fg);font-weight:700;font-size:15px;text-decoration:none}.sharebox .capbtn{width:100%;margin-top:8px;min-height:44px;color:var(--sub);font-size:14px;text-decoration:underline}
 .fix{margin-top:36px;font-size:13px;line-height:1.6;color:var(--sub);border-top:1px solid var(--line);padding-top:16px;display:grid;gap:8px}
 .fix h4{font-size:13px;color:var(--fg);font-weight:700;margin-top:6px}.fix b{color:var(--fg)}.fix .copy{color:var(--dim)}
+.savedpick{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:min(420px,calc(100% - 32px));z-index:13;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px;box-shadow:0 10px 30px #0008}
+.savedpick .sp-h{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--sub)}.savedpick .sp-h button{border:0;background:none;color:var(--sub);font-size:20px;min-width:44px;min-height:44px}
+.savedpick b{font-size:16px}.savedpick .buy{background:var(--brand);border-color:var(--brand);color:#fff;font-size:15px;font-weight:800;min-height:46px}.savedpick .buy::after{color:#fff}.savedpick .note{margin:0;font-size:11px}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:12}
 .toast.on{opacity:1}
 .pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
@@ -313,6 +316,7 @@ body.has-menu .dock{background:linear-gradient(transparent,var(--bg) 14px)}
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="savedpick" id="savedPick" hidden></div>
 
 <script>
 // [war, infra, terrain, shelter, iso, load] — 시뮬레이션 계수(0~100), 공식 등급 아님
@@ -1318,10 +1322,10 @@ async function share(){
   if(!cardBlob){toast('카드를 만드는 중이에요. 잠깐만요');return}
   const name=`ifkr_${S.r}_${S.c}_${gradeOf(myScore())}.png`,file=new File([cardBlob],name,{type:'image/png'});
   track('share_click',{region:S.r,crisis:S.c});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});savedPick('카드를 보냈어요');return}}catch(e){if(e.name==='AbortError')return}
   scrollTo({top:0,behavior:'smooth'});
-  if(INAPP){toast('카드 이미지를 길게 눌러 사진에 저장하세요');return}
-  const a=document.createElement('a');a.href=$('cardImg').src;a.download=name;a.click();toast('저장이 안 되면 이미지를 길게 누르세요');
+  if(INAPP){toast('카드 이미지를 길게 눌러 사진에 저장하세요');savedPick('카드는 위 이미지를 길게 눌러 저장해요',2200);return}
+  const a=document.createElement('a');a.href=$('cardImg').src;a.download=name;a.click();toast('저장이 안 되면 이미지를 길게 누르세요');savedPick('카드를 저장했어요',1800);
 }
 $('copyCap').onclick=async()=>{
   const sc=myScore();
@@ -1330,6 +1334,12 @@ $('copyCap').onclick=async()=>{
   try{await navigator.clipboard.writeText(t);toast('캡션을 복사했어요')}catch{showCopy(t,'캡션')}
 };
 function showCopy(t,what){const b=$('copyBox');b.querySelector('b').textContent=`${what}을 길게 눌러 복사하세요`.replace('링크을','링크를');const ta=b.querySelector('textarea');ta.value=t;b.hidden=false;b.scrollIntoView({behavior:'smooth',block:'center'});ta.focus();ta.select()}
+// 카드 저장 뒤 한 번만: 이 위기 1순위 준비물 안내 (쿠팡은 「쿠팡에서 보기」를 눌러야만 열림)
+let savedShown=false;
+function savedPick(head,wait=0){const p=PICK[S.c],t=p&&p[0];if(savedShown||!t||!shopUrl(t))return;savedShown=true;
+  setTimeout(()=>{const b=$('savedPick');b.innerHTML=`<div class="sp-h"><span>${head}</span><button type="button" aria-label="닫기">×</button></div><span>이 위기 1순위 준비물</span><b>${COUPANG[t].kw}</b>`;
+    b.querySelector('button').onclick=()=>{b.hidden=true};b.append(buyLink(t,`쿠팡에서 ${COUPANG[t].kw} 보기`,'save'));
+    b.insertAdjacentHTML('beforeend','<p class="note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>');b.hidden=false},wait)}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600)}
 $('saveCard').onclick=share;
 async function sendResult(){
