@@ -187,6 +187,10 @@ body.has-menu .dock{background:linear-gradient(transparent,var(--bg) 14px)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pop,.scanbox::after{animation:none}}
 [hidden]{display:none!important}
+.pick{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);display:grid;gap:8px}
+.pick small{color:var(--sub);font-size:12px}.pick b{font-size:17px}.pick p{margin:0;font-size:14px;color:var(--sub)}
+.pick .buy{background:var(--brand);border-color:var(--brand);color:#fff;font-size:15px;font-weight:800;min-height:48px}.pick .buy::after{color:#fff}
+.pick .note{margin:0}.extip{font-size:12px;color:var(--dim);text-align:center}
 .profile{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .profile h3{font-size:16px;margin:0 0 10px}.profile dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0;font-size:14px}
 .profile dt{color:var(--sub)}.profile dd{margin:0;min-width:0}.profile .note{margin-top:10px}
@@ -234,6 +238,7 @@ body.has-menu .dock{background:linear-gradient(transparent,var(--bg) 14px)}
 <main id="result" hidden>
   <div class="friend" id="friend" hidden><b>친구가 보낸 결과예요</b>내 동네는 몇 등급일까? 아래 버튼으로 15초 진단</div>
   <div class="story"><img id="cardImg" alt="결과 스토리 카드"></div>
+  <section class="pick" id="pick" hidden></section>
   <section class="profile" id="profile" hidden><h3 id="profH"></h3><dl id="profDl"></dl><div id="profSh" class="profsh" hidden><h4>가장 가까운 대피소</h4><div id="profShList"></div></div><p class="note">거리는 동 한가운데에서 잰 직선거리예요. 자세한 출처는 맨 아래에 있어요.</p></section>
   <div class="sharebox" id="shareBox">
     <button id="saveCard" class="send">카드 저장 · 인스타 스토리 올리기</button>
@@ -1148,7 +1153,7 @@ function render(){
   $('detail').innerHTML=bars+`<div class="lines">${lines.map(t=>`<p>${t}</p>`).join('')}</div>`;
 
   const [bad,good]=whyOf(),li=a=>a.map(t=>`<li>${t}</li>`).join('');
-  $('whyH').textContent=`왜 ${eun(place())} ${g}등급?`;renderProfile();
+  $('whyH').textContent=`왜 ${eun(place())} ${g}등급?`;renderProfile();renderPick();
   const WHEN={war:'공습이 오면',apt:'폭격을 맞으면',out:'정전이 되면',quake:'지진이 나면',gas:'독가스가 퍼지면',nuke:'원전 사고가 나면',tsu:'해일이 오면',fire:'산불이 번지면',pand:'감염병이 돌면',cyber:'통신·결제가 멈추면'};
   $('followH').textContent=`${WHEN[S.c]}, ${eun(S.r)}? 영상으로 먼저 봐요`;
   $('why').innerHTML=`<p class="ins">${esc(insightOf(S.r,S.c))}</p><div><h4>불리한 점</h4><ul>${li(bad)}</ul></div><div><h4>버티는 점</h4><ul>${li(good)}</ul></div>
@@ -1173,9 +1178,26 @@ function prog(items){curItems=items;const n=items.filter(t=>S.done.has(t)).lengt
   $('prog').innerHTML=`<span>${items.length}개 중 ${n}개 준비 완료</span><i><u style="width:${n/items.length*100}%"></u></i>`;
   renderShop(items)}
 
+// 위기별 1순위 준비물 (COUPANG 표의 키) — 결과 카드 바로 아래에 하나만
+const PICK={war:['조리 없이 먹는 비상식량 3일치','대피소에서 사흘을 버틸 식량부터.'],apt:['손전등 · 여분 건전지','정전된 지하주차장, 불빛이 먼저예요.'],
+  out:['랜턴 (촛불 대신, 화재 예방)','촛불은 불이 나기 쉬워요. 랜턴이 1순위.'],quake:['큰 가구·냉장고 고정','지진 때 가장 많이 다치는 건 넘어지는 가구예요.'],
+  gas:['방독면 또는 마스크 · 젖은 수건','가스는 아래로 고여요. 얼굴부터 막아야 해요.'],nuke:['창문·문틈 막을 테이프 · 비닐','바깥 공기가 집 안으로 못 들어오게 틈부터.'],
+  tsu:['방수 가방에 신분증·약','대피할 때 신분증과 약이 젖지 않게.'],fire:['젖은 수건 · 낮은 자세로 연기 피하기','불보다 연기가 먼저 덮쳐요.'],
+  pand:['해열제 · 체온계','열이 나면 집에서 먼저 확인해요.'],cyber:['휴대용 라디오 · 보조배터리','폰·인터넷이 멈추면 소식은 라디오로.']};
+function renderPick(){const box=$('pick'),p=PICK[S.c],t=p&&p[0];if(!t||!shopUrl(t)){box.hidden=true;return}
+  box.innerHTML=`<small>${CRISIS[S.c].name} · 1순위 준비물</small><b>${COUPANG[t].kw}</b><p>${p[1]}</p>`;
+  box.append(buyLink(t,`쿠팡에서 ${COUPANG[t].kw} 보기`,'pick'));
+  if(INAPP)box.insertAdjacentHTML('beforeend','<p class="extip">안 열리면 오른쪽 위 ⋯ → 외부 브라우저로 열기</p>');
+  box.insertAdjacentHTML('beforeend','<p class="note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>');box.hidden=false}
+// 인스타·카톡 안 브라우저에선 쿠팡이 로그인 안 된 채 열림 → 누른 순간(사용자 클릭)에만 폰의 진짜 브라우저로 넘김
+// ponytail: 안드로이드 intent·iOS 17+ x-safari 방식, 앱이 막으면 1.2초 뒤 그냥 안에서 열림
+function openOut(url){const ua=navigator.userAgent;
+  if(/Android/i.test(ua)){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';return 'android'}
+  if(/iPhone|iPad/i.test(ua)){location.href='x-safari-'+url;setTimeout(()=>{if(document.visibilityState==='visible')location.href=url},1200);return 'ios'}
+  return ''}
 // 쿠팡 링크: 사용자가 직접 누를 때만 이동 (자동 이동·위장 버튼 없음 — 파트너스 부정 클릭 규정)
 const buyLink=(t,label,from)=>{const a=document.createElement('a');a.className='buy';a.href=shopUrl(t);a.target='_blank';a.rel='sponsored noopener';
-  a.textContent=label;a.onclick=()=>track('coupang_click',{item:COUPANG[t].kw,from,crisis:S.c});return a};
+  a.textContent=label;a.onclick=e=>{let ext='';if(INAPP){ext=openOut(a.href);if(ext)e.preventDefault()}track('coupang_click',{item:COUPANG[t].kw,from,crisis:S.c,ext});};return a};
 // 아직 없는 준비물: 체크 안 한 것 중 살 수 있는 것만, 이 위기 물건 먼저 3개 + 나머지는 펼치기
 let shopAll=false;
 function renderShop(items){
