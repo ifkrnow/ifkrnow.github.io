@@ -38,6 +38,10 @@ h2{font-size:17px;margin:0 0 10px}
 .leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--sub);margin-top:8px}
 .leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid #fff}
 .hint{font-size:15px;margin:10px 0 0}
+.od{display:grid;gap:8px;margin-top:10px}.od label{font-size:13px;color:var(--sub)}.od .f{position:relative}
+.od input{margin:2px 0 0}.sug{position:absolute;left:0;right:0;top:100%;z-index:1000;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:260px;overflow:auto;display:none}
+.sug button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:15px "Noto Sans KR",sans-serif;padding:10px 12px;min-height:44px;cursor:pointer}
+.sug small{color:var(--sub);margin-left:6px}.od .go{min-height:48px;border-radius:12px;border:0;background:#16a34a;color:#fff;font:800 16px "Noto Sans KR",sans-serif;cursor:pointer}
 .rt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .rt div{border-radius:12px;padding:10px 12px;border:1px solid var(--line)}.rt .safe{border-color:#16a34a}
 .rt b{display:block;font-size:15px}.rt span{font-size:14px;color:var(--sub)}.rt .big{font:900 20px "Noto Sans KR",sans-serif;color:var(--ink)}
@@ -119,6 +123,10 @@ function show(x){cur=x;mode='view';RD=null;RS={};const c=CR[x.ck],sg=SG[x.sido+'
  <section class="card"><h2>${esc(x.dong)} 방범 지도</h2>
   <div class="tg"><button data-m="view" aria-pressed="true">CCTV·비상벨 보기</button>${canRoute?'<button data-m="route" aria-pressed="false">밝은 길 찾기</button>':''}</div>
   <p class="hint" id="rh">파란 점(CCTV)이나 주황 점(비상벨)을 누르면 주소가 나와요.</p>
+  <div class="od" id="od" hidden>
+   <div class="f"><label for="oa">출발</label><input id="oa" autocomplete="off" placeholder="예: 관저중학교, 역삼역, 관저중로 65"><div class="sug" id="sa"></div></div>
+   <div class="f"><label for="ob">도착</label><input id="ob" autocomplete="off" placeholder="예: 우리 집 근처 아파트·가게 이름"><div class="sug" id="sb"></div></div>
+   <p class="note" style="margin:0">이름을 고르거나, 지도에서 직접 눌러도 돼요(처음 누르면 출발, 다음은 도착).</p></div>
   <div id="lmap" style="margin-top:10px"></div>
   <div class="leg"><span><i style="background:var(--cam)"></i>방범 CCTV</span><span><i style="background:var(--bell)"></i>안심 비상벨</span>${canRoute?'<span><i style="background:#16a34a"></i>밝은 길</span><span><i style="background:#64748b"></i>가장 빠른 길</span>':''}</div>
   <div id="rr"></div>
@@ -144,15 +152,31 @@ function initMap(){if(map){map.remove();map=null}
   const own=lay.b?lay.b.getBounds():null,near=p.b.map((q,i)=>({q,i,d:km(q[0],q[1],cur.lat,cur.lon)})).filter(o=>!own||own.contains([o.q[0],o.q[1]])).sort((a,b)=>a.d-b.d).slice(0,12);
   $('blist').innerHTML=near.length?near.map(o=>`<li><button data-i="${o.i}">${esc(o.q[4]||o.q[3]||'비상벨')}${o.q[2]?' · 경찰 연결':''}<small>${esc(o.q[5])}</small></button></li>`).join(''):'<li class="empty">이 동네에 등록된 비상벨이 없어요.</li>';
   $('blist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const m=lay.bm[b.dataset.i];if(!m)return;$('lmap').scrollIntoView({behavior:'smooth',block:'center'});map.setView(m.getLatLng(),18);setTimeout(()=>m.openPopup(),400)})});
- map.on('click',ev=>{if(mode==='route')routeClick(ev.latlng)})}
+ map.on('click',ev=>{if(mode!=='route')return;const w=RS.a==null?'a':RS.b==null?'b':'a';if(w==='a'&&RS.b!=null){RS.mb&&map.removeLayer(RS.mb);RS.b=null;$('ob').value=''}setPt(w,ev.latlng.lat,ev.latlng.lng)})}
 function setMode(m){mode=m;$('res').querySelectorAll('.tg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
- if(m==='route'){$('rh').innerHTML='지도에서 <b>출발</b>할 곳을 눌러 주세요.';if(!RD)fetch('r/'+cur.code+'.json').then(r=>r.json()).then(j=>{RD=j;RD.adj=RD.n.map(()=>[]);RD.e.forEach((e,i)=>{RD.adj[e[0]].push(i);RD.adj[e[1]].push(i)});comp()})}
- else{$('rh').textContent='파란 점(CCTV)이나 주황 점(비상벨)을 누르면 주소가 나와요.'}}
+ if(m==='route'){$('rh').innerHTML='<b>어디서 어디까지</b> 걸어가세요?';$('od').hidden=false;if(!RD){fetch('r/'+cur.code+'.json').then(r=>r.json()).then(j=>{RD=j;RD.adj=RD.n.map(()=>[]);RD.e.forEach((e,i)=>{RD.adj[e[0]].push(i);RD.adj[e[1]].push(i)});comp()});fetch('r/'+cur.code+'.places.json').then(r=>r.json()).then(j=>{PL=j}).catch(()=>{PL=[]});odInit()}}
+ else{$('rh').textContent='파란 점(CCTV)이나 주황 점(비상벨)을 누르면 주소가 나와요.';$('od').hidden=true}}
 function comp(){const N=RD.n.length,c=new Int32Array(N).fill(-1);let best=-1,bn=0;for(let s=0;s<N;s++){if(c[s]>=0)continue;let n=0;const st=[s];c[s]=s;while(st.length){const u=st.pop();n++;for(const ei of RD.adj[u]){const e=RD.e[ei],v=e[0]===u?e[1]:e[0];if(c[v]<0){c[v]=s;st.push(v)}}}if(n>bn){bn=n;best=s}}RD.main=i=>c[i]===best}
 function nearest(lat,lon){let b=0,bd=1e18;RD.n.forEach(([a,o],i)=>{if(!RD.main(i))return;const d=(a-lat)**2+((o-lon)*.82)**2;if(d<bd){bd=d;b=i}});return b}
-function routeClick(ll){if(!RD||!RD.main)return;const n=nearest(ll.lat,ll.lng);
- if(RS.a==null||RS.b!=null){clearRoute();RS={a:n,b:null};RS.ma=L.circleMarker(RD.n[n],{radius:9,color:'#111',weight:2,fillColor:'#16a34a',fillOpacity:1}).addTo(map).bindTooltip('출발',{permanent:true,direction:'top'});$('rh').innerHTML='이제 <b>도착</b>할 곳을 눌러 주세요.'}
- else{RS.b=n;RS.mb=L.circleMarker(RD.n[n],{radius:9,color:'#111',weight:2,fillColor:'#dc2626',fillOpacity:1}).addTo(map).bindTooltip('도착',{permanent:true,direction:'top'});$('rh').textContent='두 길을 비교해 보세요. 다시 누르면 새로 골라요.';solve()}}
+let PL=[],PT_={};
+// 출발·도착: 지도 누르기 또는 이름 검색. 둘 다 정해지면 길 계산
+function inBox(lat,lon){const b=RD&&RD.bb;return !b||(lat>=b[0]&&lat<=b[2]&&lon>=b[1]&&lon<=b[3])}
+function setPt(w,lat,lon,label){if(!RD||!RD.main)return;if(!inBox(lat,lon)){$('rh').textContent='시험판이라 이 동네 주변(약 600m)까지만 길을 찾을 수 있어요.';return}
+ const n=nearest(lat,lon),k='m'+w;['lf','ls'].forEach(x=>RS[x]&&map.removeLayer(RS[x]));$('rr').innerHTML='';RS[k]&&map.removeLayer(RS[k]);RS[w]=n;
+ RS[k]=L.circleMarker(RD.n[n],{radius:9,color:'#111',weight:2,fillColor:w==='a'?'#16a34a':'#dc2626',fillOpacity:1}).addTo(map).bindTooltip(w==='a'?'출발':'도착',{permanent:true,direction:'top'});
+ $(w==='a'?'oa':'ob').value=label||'지도에서 고른 곳';
+ if(RS.a!=null&&RS.b!=null){$('rh').textContent='두 길을 비교해 보세요.';solve()}else{$('rh').innerHTML=RS.a==null?'<b>출발</b>할 곳을 정해 주세요.':'이제 <b>도착</b>할 곳을 정해 주세요.';map.panTo(RD.n[n])}}
+const norm=t=>t.replace(/\s+/g,'').toLowerCase();
+function odInit(){[['oa','sa','a'],['ob','sb','b']].forEach(([i,sg,w])=>{let tm;const inp=$(i),box=$(sg);
+ const pick=x=>{box.style.display='none';setPt(w,x[2],x[3],x[0])};
+ const render=list=>{box.innerHTML=list.map((x,k)=>`<button type="button" data-k="${k}">${esc(x[0])}<small>${esc(x[1])}</small></button>`).join('');box.style.display=list.length?'block':'none';
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(list[b.dataset.k]))};
+ inp.oninput=()=>{const q=norm(inp.value);clearTimeout(tm);if(q.length<2){box.style.display='none';return}
+  const RK={'역':0,'학교':1,'아파트':2,'공원':3,'시설':4,'병원':4,'건물':5,'가게':6,'명소':6,'사무실':7,'지역':7,'장소':8,'정류장':9,'주소':10},sn=new Set();
+  const loc=PL.filter(x=>norm(x[0]).includes(q)).sort((a,b)=>(norm(b[0])===q)-(norm(a[0])===q)||(RK[a[1]]??8)-(RK[b[1]]??8)||a[0].length-b[0].length).filter(x=>!sn.has(x[0])&&sn.add(x[0])).slice(0,8);render(loc);
+  if(loc.length<3)tm=setTimeout(()=>{const b=RD.bb;fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:inp.value,format:'jsonv2',countrycodes:'kr',limit:5,'accept-language':'ko',viewbox:`${b[1]},${b[2]},${b[3]},${b[0]}`,bounded:1}))
+   .then(r=>r.json()).then(j=>render(loc.concat(j.map(x=>[x.name||x.display_name.split(',')[0],'검색',+x.lat,+x.lon])).slice(0,8))).catch(()=>{})},700)};
+ inp.onblur=()=>setTimeout(()=>box.style.display='none',200)})}
 function clearRoute(){['ma','mb','lf','ls'].forEach(k=>RS[k]&&map.removeLayer(RS[k]));$('rr').innerHTML=''}
 function dij(w){const N=RD.n.length,dist=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),pe=new Int32Array(N).fill(-1),H=[[0,RS.a]];dist[RS.a]=0;
  const push=v=>{H.push(v);let i=H.length-1;while(i){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
@@ -167,7 +191,7 @@ const fmt=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km';
 function solve(){const f=dij(e=>e[2]),sf=dij(e=>e[2]*(e[3]?1:2.2)*PEN[e[5]]/(1+.15*Math.min(e[4],2)));
  if(!f||!sf){$('rr').innerHTML='<p class="empty">두 곳을 잇는 길을 찾지 못했어요. 조금 다른 곳을 눌러 보세요.</p>';return}
  const ll=r=>r.path.map(i=>RD.n[i]);RS.lf=L.polyline(ll(f),{color:'#64748b',weight:5,dashArray:'8 8',opacity:.9}).addTo(map);RS.ls=L.polyline(ll(sf),{color:'#16a34a',weight:7,opacity:.9}).addTo(map);
- map.fitBounds(RS.ls.getBounds().extend(RS.lf.getBounds()),{padding:[30,30]});
+ map.invalidateSize();map.fitBounds(RS.ls.getBounds().extend(RS.lf.getBounds()),{padding:[30,30]});
  const A=stat(f),B=stat(sf),bn=B.bell.slice(0,4).map(q=>esc(q[4]||q[3])).join(', ');
  $('rr').innerHTML=`<div class="rt"><div><b>가장 빠른 길</b><span class="big">${fmt(A.len)}</span><span> · 걸어서 ${A.min}분</span><br><span>CCTV ${A.cam}대 · 비상벨 ${A.bell.length}개 · CCTV 없는 구간 ${A.dark}%</span></div>
  <div class="safe"><b style="color:#4ade80">밝은 길</b><span class="big">${fmt(B.len)}</span><span> · 걸어서 ${B.min}분</span><br><span>CCTV ${B.cam}대 · 비상벨 ${B.bell.length}개 · CCTV 없는 구간 ${B.dark}%</span></div></div>
