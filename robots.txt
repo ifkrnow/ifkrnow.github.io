@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ifkrnow.github.io/sitemap.xml
