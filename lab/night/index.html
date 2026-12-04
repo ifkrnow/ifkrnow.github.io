@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://ifkrnow.github.io/lab/night/">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-S9VCF1ZB19"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}if(location.hostname==='ifkrnow.github.io'){const q=new URLSearchParams(location.search),u=new URLSearchParams();for(const[k,v]of q)if(k.startsWith('utm_'))u.set(k,v);gtag('js',new Date());gtag('config','G-S9VCF1ZB19',{page_location:location.origin+location.pathname+(u.toString()?'?'+u:'')})} /* 공유 링크의 동네 코드(d)는 통계로 보내지 않음 · 내 컴퓨터 테스트는 뺌 */</script>
 <title>우리 동네 밤길 지도</title>
 <meta name="description" content="밤에 걷는 그 길, 우리 동네는 몇 등급일까? 범죄 통계와 CCTV·비상벨·경찰서 위치로 보는 전국 3,554개 동네 밤길 지도">
 <meta property="og:title" content="밤에 걷는 그 길, 우리 동네는 몇 등급일까?">
@@ -126,7 +128,7 @@ details.more .in{padding-bottom:16px;display:grid;gap:22px}details.more h3{font-
 <p class="tease">전국 3,554개 동네 중<br><mark>A등급은 5곳 중 1곳</mark> <small>(밤 11시 기준)</small><br>우리 동네는?</p>
 <p class="fun"><b>경찰청 범죄 통계(2023~2025)</b> + 동네 <b>CCTV·비상벨·경찰관서 거리</b>로 계산</p>
 <p class="joke">재미로 보는 참고용이에요. 실제 위험을 판정하거나 동네를 평가하지 않아요.</p></div>
-<div class="notice"><b>입력한 내용은 저장되지 않아요</b><span>동네·출발지·도착지는 어디에도 저장하지 않고, 등급 계산은 이 폰 안에서 해요. 지도 그림과 장소 이름 검색은 카카오 지도 서버에 요청하고, 글꼴은 구글에서 받아요. 일부 동네는 길 자료를 오픈스트리트맵 서버에서 받는데, 이때도 동네 위치만 보내요. 이름·연락처·내 위치(GPS)는 받지 않아요.</span></div>
+<div class="notice"><b>입력한 내용은 저장되지 않아요</b><span>동네·출발지·도착지는 어디에도 저장하지 않고, 등급 계산은 이 폰 안에서 해요. 지도 그림과 장소 이름 검색은 카카오 지도 서버에 요청하고, 글꼴은 구글에서 받아요. 일부 동네는 길 자료를 오픈스트리트맵 서버에서 받는데, 이때도 동네 위치만 보내요. 이름·연락처·내 위치(GPS)는 받지 않아요. 사이트 개선을 위해 어떤 범죄·시간을 골랐는지, 어떤 버튼을 눌렀는지만 구글 애널리틱스로 익명 통계를 모아요(동네 이름은 보내지 않아요).</span></div>
 <div class="stepbar" id="stepbar"></div>
 <section class="step" id="st1"><h2><em>1</em>어떤 범죄가 걱정되세요?</h2><div class="rows two" id="crimes"></div></section>
 <section class="step" id="st2" hidden><h2><em>2</em>사는 곳</h2>
@@ -281,7 +283,7 @@ function renderTop(adj){const {x}=CX,S_=SIT[ST.s],C_=cut(ST.s),gr=v=>v>=C_[0]?'A
   ${me>=5?`<ol class="tops" style="margin-top:6px">${li(pool[me],me)}</ol>`:''}
   <p class="note">${me>=0?`${esc(area)} ${pool.length}곳 중 우리 동네는 ${me+1}번째예요. `:''}${TOPS==='sgg'?'경찰 범죄 통계는 시·군·구 단위라, 같은 구 안에서는 동네별 CCTV·비상벨·경찰관서 거리로 순서가 갈려요.':'범죄 통계(시·군·구)와 동네별 CCTV·비상벨·경찰관서 거리를 함께 본 순서예요.'} 누르면 그 동네 결과를 볼 수 있어요.</p>`;
  $('top').querySelectorAll('.tg2 button').forEach(b=>b.onclick=()=>{TOPS=b.dataset.t;renderTop(adj)});
- $('top').querySelectorAll('.tops button').forEach(b=>b.onclick=()=>{const d=DD.find(z=>z.code===b.dataset.c);if(d&&d.code!==x.code){PD=d;show(d);try{gtag('event','top5_click',{from:x.code,to:d.code})}catch(e){}}})}
+ $('top').querySelectorAll('.tops button').forEach(b=>b.onclick=()=>{const d=DD.find(z=>z.code===b.dataset.c);if(d&&d.code!==x.code){PD=d;show(d);try{gtag('event','top5_click')}catch(e){}}})}
 function renderSit(){const {x}=CX,S_=SIT[ST.s],d=dat(x);
  const C_=cut(ST.s),raw=S_.f(d)+(S_.ti?TIME[ST.t][1]:0),g=raw>=C_[0]?'A':raw>=C_[1]?'B':raw>=C_[2]?'C':raw>=C_[3]?'D':'E',cond=`${S_.n}${S_.ti?' · '+TIME[ST.t][0]:''}`;
  const base=S_.f(d),rk=Math.max(1,Math.min(100,Math.round(100*C_.v.filter(q=>q>base).length/C_.v.length)+1));renderTop(raw-S_.f(d));
