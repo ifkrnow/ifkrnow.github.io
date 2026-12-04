@@ -90,6 +90,8 @@ details.more{margin-top:28px;background:var(--card);border:1px solid var(--line)
 details.more .in{padding-bottom:16px;display:grid;gap:22px}details.more h3{font-size:16px;margin:0 0 8px}
 .lead{font-size:17px;font-weight:700;line-height:1.55;margin:0 0 4px}
 .src{margin-top:28px}#res[hidden]~.src{display:none}
+.pol{width:22px!important;height:22px!important;margin:-11px 0 0 -11px!important;border-radius:6px;background:#1e3a8a;border:2px solid #fff;color:#fff;font:900 12px/18px "Noto Sans KR",sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.pnear{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px}.pnear b{font-size:16px}
 .blist{display:grid;gap:2px;margin:0;padding:0;list-style:none}
 .blist button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:15px "Noto Sans KR",sans-serif;padding:10px 0;cursor:pointer;min-height:44px}
 .blist small{display:block;color:var(--sub);font-size:13px}
@@ -327,7 +329,7 @@ function walk(){stopWalk();const {P,S,tot,C,B,lit,runs}=RS.sw||sampleRoute(RS.sf
   try{gtag('event','night_walk',{cam:C.length,dark:runs.length})}catch(e){}};
  WK.raf=requestAnimationFrame(step)}
 const km=(a,b,c,d)=>Math.hypot((b-d)*88400,(a-c)*111000);
-function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];const c=CR[x.ck],sg=SG[x.sido+'|'+x.sgg],noC=sg.site===0,noB=sg.bell===0;
+function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];PLX=[];const c=CR[x.ck],sg=SG[x.sido+'|'+x.sgg],noC=sg.site===0,noB=sg.bell===0;
  const prot=noC||!x.pop?null:camPct(x.cam/x.pop*1e3);
  const risk=.35*c.sex_pct+.25*c.viol_pct+.25*c.theft_pct+.15*c.fraud_pct,score=Math.round(.65*(100-risk)+.35*(prot??50));
  const g=score>=67?'A':score>=51?'B':score>=36?'C':score>=22?'D':'E';
@@ -345,7 +347,8 @@ function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];const c=
    <button class="go" id="gobtn" type="button">밝은 길 찾기</button>
    <p class="note" style="margin:0">이름을 쓰거나 지도 빈 곳을 눌러 출발·도착을 정해요. 파란 점(CCTV)·주황 점(비상벨)을 누르면 주소가 나와요.</p></div>
   <div id="lmap" style="margin-top:10px"></div>
-  <div class="leg"><span><i style="background:var(--cam)"></i>방범 CCTV</span><span><i style="background:var(--bell)"></i>안심 비상벨</span>${canRoute?'<span><i style="background:#16a34a"></i>밝은 길</span><span><i style="background:#64748b"></i>가장 빠른 길</span>':''}</div>
+  <div class="leg"><span><i style="background:var(--cam)"></i>방범 CCTV</span><span><i style="background:var(--bell)"></i>안심 비상벨</span><span><i style="background:#1e3a8a;border-radius:3px"></i>경찰서·지구대·파출소</span>${canRoute?'<span><i style="background:#16a34a"></i>밝은 길</span><span><i style="background:#64748b"></i>가장 빠른 길</span>':''}</div>
+  <div class="pnear" id="pnear" hidden></div>
   <div id="rr"></div>
   </section>
  <section class="blk" id="top"></section>
@@ -362,16 +365,25 @@ function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];const c=
  $('res').hidden=false;$('inp').hidden=true;CX={x,c,prot,noC,noB};renderBar('rbar');renderSit();dock();
  $('bsave').onclick=saveCard;
  scrollTo(0,0);initMap();setMode('route')}
+// 경찰서·지구대·파출소·치안센터(오픈스트리트맵). 치안센터는 밤에 비는 곳이 많아 「가장 가까운 곳」에서는 뺌
+const POL={},PK={경찰서:'24시간',지구대:'24시간',파출소:'24시간',치안센터:'낮에만 여는 곳이 많아요',경찰:''};
+function showPolice(all,box){const near=all.filter(q=>!box||box.contains([q[0],q[1]]));
+ lay.p=L.layerGroup(near.map(q=>L.marker([q[0],q[1]],{icon:L.divIcon({className:'pol',html:'경'}),keyboard:false,bubblingMouseEvents:false}).bindPopup(`<b>${esc(q[2])}</b><br>${esc(q[3])}${PK[q[3]]?' · '+PK[q[3]]:''}`))).addTo(map);
+ const open=all.filter(q=>q[3]!=='치안센터').map(q=>({q,d:km(q[0],q[1],cur.lat,cur.lon)})).sort((a,b)=>a.d-b.d)[0];
+ if(open){const pn=$('pnear');pn.hidden=false;pn.innerHTML=`가장 가까운 24시간 경찰: <b>${esc(open.q[2])}</b> · 동네 가운데에서 직선 ${fmt(open.d)}<br><span class="sub2" style="color:var(--sub);font-size:14px">급할 땐 112. 지도에서 「경」 표시를 누르면 이름이 나와요.</span>`}
+ near.forEach(q=>PLX.push([q[2],'경찰',q[0],q[1]]))}
+let PLX=[];
 const get=(o,k,u)=>o[k]?Promise.resolve(o[k]):fetch(u).then(r=>r.json()).then(j=>o[k]=j).catch(()=>null);
 const popc=q=>`<b>방범 CCTV</b><br>카메라 ${q[2]}대 · ${esc(q[3])}<br>${esc(q[4])}`;
 const popb=q=>`<b>안심 비상벨</b><br>${esc(q[4]||q[3])}${q[4]&&q[3]?' · '+esc(q[3]):''}<br>${q[2]?'경찰 바로 연결':'관리사무소·관제센터 연결'}<br>${esc(q[5])}`;
 function initMap(){if(map){map.remove();map=null}
  map=L.map('lmap',{preferCanvas:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap 기여자'}).addTo(map);
  map.setView([cur.lat,cur.lon],15);lay={};setTimeout(()=>map.invalidateSize(),400);
- Promise.all([get(GEO,cur.code.slice(0,2),'s/'+cur.code.slice(0,2)+'.json'),get(PT,cur.sggcode,'p/'+cur.sggcode+'.json')]).then(([g,p])=>{
+ Promise.all([get(GEO,cur.code.slice(0,2),'s/'+cur.code.slice(0,2)+'.json'),get(PT,cur.sggcode,'p/'+cur.sggcode+'.json'),get(POL,'all','police.json')]).then(([g,p,pol])=>{
   const ring=g&&g.g[cur.code];if(ring){lay.b=L.polygon(ring.map(r=>r.map(([x,y])=>[y,x])),{color:'#111',weight:2,dashArray:'6 5',fill:false}).addTo(map);map.fitBounds(lay.b.getBounds(),{padding:[16,16]})}
   p=p||{c:[],b:[]};const box=lay.b?lay.b.getBounds().pad(.6):null,inB=(a,o)=>!box||box.contains([a,o]);
   lay.c=L.layerGroup(p.c.filter(q=>inB(q[0],q[1])).map(q=>L.circleMarker([q[0],q[1]],{radius:5,color:'#fff',weight:1.5,fillColor:'#2563eb',fillOpacity:.95,bubblingMouseEvents:false}).bindPopup(popc(q)))).addTo(map);
+  showPolice(pol||[],box);
   lay.bm={};lay.e=L.layerGroup(p.b.map((q,i)=>inB(q[0],q[1])?(lay.bm[i]=L.circleMarker([q[0],q[1]],{radius:7,color:'#fff',weight:2,fillColor:'#e8590c',fillOpacity:1,bubblingMouseEvents:false}).bindPopup(popb(q))):null).filter(Boolean)).addTo(map);
   const own=lay.b?lay.b.getBounds():null,near=p.b.map((q,i)=>({q,i,d:km(q[0],q[1],cur.lat,cur.lon)})).filter(o=>!own||own.contains([o.q[0],o.q[1]])).sort((a,b)=>a.d-b.d).slice(0,12);
   $('blist').innerHTML=near.length?near.map(o=>`<li><button data-i="${o.i}">${esc(o.q[4]||o.q[3]||'비상벨')}${o.q[2]?' · 경찰 연결':''}<small>${esc(o.q[5])}</small></button></li>`).join(''):'<li class="empty">이 동네에 등록된 비상벨이 없어요.</li>';
@@ -436,12 +448,12 @@ function odInit(){$('gobtn').onclick=()=>{if(!RD||!RD.main){$('rh').textContent=
   box.querySelectorAll('button').forEach(b=>b.onpointerdown=e=>{e.preventDefault();pick(list[b.dataset.k])})};
  inp.oninput=()=>{const q=norm(inp.value);clearTimeout(tm);if(q.length<2){box.style.display='none';return}
   const RK={'역':0,'학교':1,'아파트':2,'공원':3,'시설':4,'병원':4,'건물':5,'가게':6,'명소':6,'사무실':7,'지역':7,'장소':8,'정류장':9,'주소':10},sn=new Set();
-  const loc=PL.filter(x=>norm(x[0]).includes(q)).sort((a,b)=>(norm(b[0])===q)-(norm(a[0])===q)||(RK[a[1]]??8)-(RK[b[1]]??8)||a[0].length-b[0].length).filter(x=>!sn.has(x[0])&&sn.add(x[0])).slice(0,8);render(loc);
+  const loc=PL.concat(PLX).filter(x=>norm(x[0]).includes(q)).sort((a,b)=>(norm(b[0])===q)-(norm(a[0])===q)||(RK[a[1]]??8)-(RK[b[1]]??8)||a[0].length-b[0].length).filter(x=>!sn.has(x[0])&&sn.add(x[0])).slice(0,8);render(loc);
   if(loc.length<3)tm=setTimeout(()=>{const b=RD.bb;fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:inp.value,format:'jsonv2',countrycodes:'kr',limit:5,'accept-language':'ko',viewbox:`${b[1]},${b[2]},${b[3]},${b[0]}`,bounded:1}))
    .then(r=>r.json()).then(j=>{const all=loc.concat(j.map(x=>[x.name||x.display_name.split(',')[0],'검색',+x.lat,+x.lon])).slice(0,8);if(all.length)render(all);else{box.innerHTML='<p class="note" style="padding:10px 12px;margin:0">이 근처에서 못 찾았어요. 다른 이름으로 써 보거나 지도에서 직접 눌러 주세요.</p>';box.style.display='block'}}).catch(()=>{})},700)};
  inp.onblur=()=>setTimeout(()=>box.style.display='none',400);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();resolve(w)}}})}
 // 「길 찾기」 버튼·엔터: 후보를 안 골랐으면 쓴 글자와 가장 맞는 장소로
-function best(t){const q=norm(t);if(q.length<2)return null;const RK={'역':0,'학교':1,'아파트':2,'공원':3,'시설':4,'병원':4,'건물':5,'가게':6,'명소':6,'사무실':7,'지역':7,'장소':8,'정류장':9,'주소':10};return PL.filter(x=>norm(x[0]).includes(q)).sort((a,b)=>(norm(b[0])===q)-(norm(a[0])===q)||(RK[a[1]]??8)-(RK[b[1]]??8)||a[0].length-b[0].length)[0]||null}
+function best(t){const q=norm(t);if(q.length<2)return null;const RK={'역':0,'학교':1,'아파트':2,'공원':3,'시설':4,'병원':4,'건물':5,'가게':6,'명소':6,'사무실':7,'지역':7,'장소':8,'정류장':9,'주소':10};return PL.concat(PLX).filter(x=>norm(x[0]).includes(q)).sort((a,b)=>(norm(b[0])===q)-(norm(a[0])===q)||(RK[a[1]]??8)-(RK[b[1]]??8)||a[0].length-b[0].length)[0]||null}
 async function resolve(only){for(const w of only?[only]:['a','b']){if(RS[w]!=null&&RS['l'+w]===$(w==='a'?'oa':'ob').value)continue;const t=$(w==='a'?'oa':'ob').value;let x=best(t);if(!x&&t.trim().length>1){const b=RD.bb;try{const j=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:t,format:'jsonv2',countrycodes:'kr',limit:1,'accept-language':'ko',viewbox:`${b[1]},${b[2]},${b[3]},${b[0]}`,bounded:1})).then(r=>r.json());if(j[0])x=[j[0].name||t,'검색',+j[0].lat,+j[0].lon]}catch{}}if(!x){if(t.trim())$('rh').textContent=`「${t}」을(를) 이 근처에서 못 찾았어요. 다른 이름으로 쓰거나 지도에서 눌러 주세요.`;continue}setPt(w,x[2],x[3],x[0])}}
 function clearRoute(){stopWalk();['ma','mb','lf','ls'].forEach(k=>RS[k]&&map.removeLayer(RS[k]));$('rr').innerHTML=''}
 function dij(w){const N=RD.n.length,dist=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),pe=new Int32Array(N).fill(-1),H=[[0,RS.a]];dist[RS.a]=0;
