@@ -152,7 +152,11 @@ const L_=c=>'https://link.coupang.com/a/'+c;
 const SHOP={alarm:['호신용 경보기','jbtTYutPYy','당기면 큰 소리가 나요. 가방에 달아 두세요.'],lock:['현관문 보조 잠금장치','jbtT39YIU0','현관도 보조 잠금까지 걸면 한 번 더 막아요.'],
  win:['창문 잠금장치','jbtT9z4QZo','저층·베란다 창문은 잠금장치 하나로 막아요.'],cam:['실내용 홈캠','jbtUegI17s','집을 비울 때 폰으로 확인해요.'],
  bellcam:['스마트 초인종 도어캠','jbtUiXYxDE','문을 열기 전에 누구인지 먼저 봐요.'],door:['도어 경보기','jbtUnFMblY','문이 열리면 바로 울려요. 혼자 사는 집에 좋아요.'],
- whistle:['호루라기','iHsx2lIfIq','소리로 주변에 알려요.'],light:['LED 손전등','iHsxvYACYe','어두운 골목길엔 불빛부터.']};
+ whistle:['호루라기','iHsx2lIfIq','소리로 주변에 알려요.'],
+ spycam:['불법촬영 카메라 탐지기','jctOpHA5zU','숙소·화장실·탈의실의 숨은 렌즈를 빛으로 찾아요.'],stopper:['문 받침 경보기','jctRZqYYuq','문 아래에 끼우면 밀고 들어올 때 크게 울려요. 자취방·숙소용.'],
+ guard:['현관 걸쇠(도어가드)','jctQtvaUMK','문을 조금만 열고 상대를 확인할 수 있어요.'],chain:['현관 도어체인','jctQPh1WNM','택배·방문자는 체인을 건 채로 받아요.'],
+ bodycam:['소형 바디캠','jctS1t3780','시비가 붙으면 녹화부터. 증거가 남아요.'],bike:['자전거 자물쇠','jctUaDBXrM','자전거 도둑은 굵은 자물쇠 하나로 많이 줄어요.'],
+ film:['창문 방범필름','jctRaPQeVo','유리를 깨도 쉽게 뚫리지 않게 붙여요.'],parcel:['택배 보관함','jctUEmvZ1g','문 앞 택배를 잠가 두면 훔쳐 가기 어려워요.'],light:['LED 손전등','iHsxvYACYe','어두운 골목길엔 불빛부터.']};
 const INAPP=/Instagram|FBAN|FBAV|KAKAOTALK|NAVER|Line\//i.test(navigator.userAgent);
 function openOut(url){const ua=navigator.userAgent;
  if(/Android/i.test(ua)){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';return true}
@@ -204,23 +208,23 @@ const SIT={
  sex:{n:'성범죄',f:d=>.55*(100-d.sex)+.45*d.p.sex,ti:1,
   why:d=>[`성범죄 주의 ${LV(d.sex)} (${d.ck} 기준, 인구 대비)`,`방범 CCTV ${d.camT} · 안심 비상벨 ${d.bell}${d.bell==='–'?'':'개'}`,`가장 가까운 지구대·파출소 ${d.polT} (동네 가운데에서 직선)`],
   tip:['밝은 큰길로, 이어폰은 한쪽만|조금 돌아가도 가게 불빛이 있는 길이 안전해요.','따라오면 집 말고 편의점으로|집으로 가면 집을 알려 주게 돼요. 편의점이나 「아동·여성 안전지킴이집」으로 들어가요.','말 못 하면 112 누르고 「똑똑」|전화기를 두드리기만 해도 경찰이 위급 신고로 받아요.'],
-  shop:['alarm','light'],links:[[SAFE,'우리 동네 성범죄자 확인하기 (성범죄자 알림e)']]},
+  shop:['alarm','light','spycam','stopper'],links:[[SAFE,'우리 동네 성범죄자 확인하기 (성범죄자 알림e)']]},
  rob:{n:'강도',f:d=>.5*(100-(.6*d.rob+.4*d.viol))+.5*d.p.rob,ti:1,
   why:d=>[`강도 주의 ${LV(d.rob)} · 폭력·강력범죄 ${LV(d.viol)} (${d.ck} 기준)`,`가까운 비상벨 ${d.bell==='–'?'자료 없음':d.bell+'개'} · 방범 CCTV ${d.camT}`,`가장 가까운 지구대·파출소 ${d.polT} (동네 가운데에서 직선)`],
   tip:['휴대폰·지갑은 가방 안에|밤길에 비싼 물건을 드러내지 않는 게 첫 번째예요.','만나면 버티지 말고 물건부터|몸이 먼저예요. 안전한 곳에 간 뒤 112에 신고해요.','「택배·점검」이면 문 열기 전 확인|인터폰으로 먼저 보고, 관리사무소·회사에 전화로 확인해요.'],
-  shop:['alarm','door','bellcam'],links:[]},
+  shop:['alarm','door','bellcam','guard','stopper'],links:[]},
  asl:{n:'폭행',f:d=>.5*(100-d.asl)+.5*d.p.asl,ti:1,
   why:d=>[`폭행·상해 주의 ${LV(d.asl)} (${d.ck} 기준, 인구 대비)`,`가장 가까운 지구대·파출소 ${d.polT} (동네 가운데에서 직선)`,`방범 CCTV ${d.camT} · 비상벨 ${d.bell}${d.bell==='–'?'':'개'}`],
   tip:['시비가 붙으면 대꾸 말고 떠나기|이기는 것보다 피하는 게 안전해요.','새벽 술집 거리는 돌아가기|폭행은 술자리 근처, 새벽 시간에 몰려요.','맞았다면 112 → 병원 진단서|근처 CCTV 위치를 기억해 두면 증거가 돼요.'],
-  shop:['whistle','alarm'],links:[]},
+  shop:['whistle','alarm','bodycam'],links:[]},
  kill:{n:'칼부림·살인',f:d=>.5*(100-(.5*d.kill+.5*d.viol))+.5*d.p.kill,ti:1,
   why:d=>[`살인·살인미수 ${LV(d.kill)} · 폭력·강력범죄 ${LV(d.viol)} (${d.ck} 기준)`,`가장 가까운 지구대·파출소 ${d.polT} · 방범 CCTV ${d.camT}`,'경찰 통계엔 「칼부림」 항목이 따로 없어서 살인·살인미수 통계로 봐요.'],
   tip:['맞서지 말고 반대쪽 건물 안으로|영상 찍지 말고 바로 뛰어 가게·건물로 들어가요.','숨었으면 무음, 문자로 112|문을 잠그고 휴대폰을 무음으로. 문자 신고도 돼요.','다친 사람은 119, 천으로 세게 눌러 지혈|깨끗한 천으로 상처를 꾹 누르고 있어요.'],
-  shop:['alarm','whistle'],links:[]},
+  shop:['alarm','whistle','chain','guard'],links:[]},
  theft:{n:'절도·빈집털이',f:d=>.75*(100-d.theft)+.25*d.p.theft,ti:0,
   why:d=>[`절도 주의 ${LV(d.theft)} (${d.ck} 기준, 소매치기·차량 절도 포함)`,`주민 1천 명당 CCTV ${d.camR} · 가장 가까운 지구대·파출소 ${d.polT}`],
   tip:['여행 전 「빈집 사전 신고」|가까운 지구대·파출소에 알리면 순찰을 더 돌아 줘요(지역마다 달라요).','택배·우편물 쌓이지 않게|배송을 멈추거나 이웃에게 부탁해요.','저층 창문·베란다 잠금 확인|빈집털이는 창문으로 가장 많이 들어와요.'],
-  shop:['win','lock','cam'],links:[]}};
+  shop:['win','lock','cam','film','parcel','bike'],links:[]}};
 let ST={s:'sex',w:0,t:1},CX=null;
 const bellPct=(()=>{let f=null;return x=>{if(!f){const v=DD.filter(d=>d.pop>500).map(d=>d.bell/d.pop*1e3).sort((a,b)=>a-b);f=y=>Math.round(100*v.filter(q=>q<y).length/(v.length-1))}return f(x)}})();
 // 동네 자료: 범죄(구) + CCTV·비상벨(동, 주민 수 대비 전국 순위). 자료 미등록 시군구는 가운데값 50
