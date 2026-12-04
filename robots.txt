@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Allow: /lab/night/
 Disallow: /lab/
 Sitemap: https://ifkrnow.github.io/sitemap.xml
