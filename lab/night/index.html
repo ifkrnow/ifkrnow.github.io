@@ -85,6 +85,7 @@ header.top{display:flex;align-items:baseline;gap:8px;padding:6px 0 4px}header.to
 .todo{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:t}.todo li{counter-increment:t;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.5}.todo b{display:block;font-size:17px;word-break:keep-all}.todo span{display:block;color:var(--sub);font-size:15px;margin-top:3px;word-break:keep-all}
 .todo li::before{content:counter(t);font:400 28px/1 "Black Han Sans",sans-serif;color:var(--brand)}
 .pk{background:var(--card);border:2px solid var(--brand);border-radius:16px;padding:18px}.pk .pkk{display:block;color:var(--brand);font-weight:800;font-size:14px}.pk b{display:block;font-size:24px;margin-top:2px}.pk p{color:var(--sub);margin:6px 0 0;font-size:16px;word-break:keep-all}.pk .buy{min-height:56px;font-size:17px;margin-top:14px}.pk .appn{text-align:center;font-size:13px;margin-top:8px}
+.notice{margin:10px 0 2px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.55}.notice b{display:block;font-size:15px}.notice span{display:block;color:var(--sub);margin-top:2px;word-break:keep-all}
 .pkjump{display:block;text-align:center;margin-top:12px;padding:10px;color:var(--sub);font-size:15px;text-decoration:underline}
 .alsoh{font-size:16px;margin:18px 0 8px}.alts{list-style:none;margin:0;padding:0;display:grid;gap:8px}.alts a{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}.alts span{flex:1;min-width:0}.alts b{display:block;font-size:16px}.alts small{display:block;color:var(--sub);font-size:13px;word-break:keep-all}.alts i{font-style:normal;font-weight:800;color:var(--brand);white-space:nowrap}
 .subs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.subs a{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
@@ -112,6 +113,7 @@ details.more .in{padding-bottom:16px;display:grid;gap:22px}details.more h3{font-
 <div id="introBox"><div class="intro"><h1>우리 동네 밤길,<br>몇 등급일까?</h1><div class="ch" id="introChar" aria-hidden="true"></div></div>
 <p class="tease">전국 3,554개 동네 중 A등급은 5곳 중 1곳뿐. 우리 동네는?</p>
 <p class="fun">경찰청 범죄 통계 + 동네 CCTV·비상벨로 계산 · 재미로 보는 참고용</p></div>
+<div class="notice"><b>입력한 내용은 저장되지 않아요</b><span>동네·출발지·도착지는 어디에도 저장하지 않고, 이 폰 안에서만 계산해요. 이름·연락처·내 위치도 받지 않아요.</span></div>
 <div class="stepbar" id="stepbar"></div>
 <section class="step" id="st1"><h2><em>1</em>어떤 범죄가 걱정되세요?</h2><div class="rows two" id="crimes"></div></section>
 <section class="step" id="st2" hidden><h2><em>2</em>사는 곳</h2>
@@ -353,7 +355,8 @@ function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];PLX=[];c
    <div class="f"><label for="oa">출발</label><input id="oa" autocomplete="off" placeholder="예: 관저중학교, 역삼역, 관저중로 65"><div class="sug" id="sa"></div></div>
    <div class="f"><label for="ob">도착</label><input id="ob" autocomplete="off" placeholder="예: 우리 집 근처 아파트·가게 이름"><div class="sug" id="sb"></div></div>
    <button class="go" id="gobtn" type="button">밝은 길 찾기</button>
-   <p class="note" style="margin:0">이름을 쓰거나 지도 빈 곳을 눌러 출발·도착을 정해요. 파란 점(CCTV)·주황 점(비상벨)을 누르면 주소가 나와요.</p></div>
+   <p class="note" style="margin:0">이름을 쓰거나 지도 빈 곳을 눌러 출발·도착을 정해요. 파란 점(CCTV)·주황 점(비상벨)을 누르면 주소가 나와요.</p>
+   <p class="note" style="margin:0">입력한 출발·도착은 저장하지 않아요. 장소 이름 검색만 지도 서비스(OpenStreetMap)에 보내 위치를 찾아요.</p></div>
   <div id="lmap" style="margin-top:10px"></div>
   <div class="leg"><span><i style="background:var(--cam)"></i>방범 CCTV</span><span><i style="background:var(--bell)"></i>안심 비상벨</span><span><i style="background:#1e3a8a;border-radius:3px"></i>경찰서·지구대·파출소</span>${canRoute?'<span><i style="background:#16a34a"></i>밝은 길</span><span><i style="background:#64748b"></i>가장 빠른 길</span>':''}</div>
   <div class="pnear" id="pnear" hidden></div>
