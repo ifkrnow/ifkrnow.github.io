@@ -18,7 +18,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* 밤길 지도 시험판(lab) — 실제 지도(오픈스트리트맵) 위에 방범 CCTV·비상벨, 누르면 주소, 밝은 길 찾기 */
 :root{color-scheme:dark;--bg:#111110;--card:#1b1a18;--line:#2e2c29;--ink:#f3f1ee;--sub:#a8a29c;--dim:#6b6560;--brand:#ff6a3d;--cam:#2563eb;--bell:#e8590c}
@@ -65,7 +64,7 @@ h2{font-size:17px;margin:0 0 10px}
 .share{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.share button{min-height:50px;border-radius:12px;border:1px solid var(--ink);background:none;color:var(--ink);font:800 15px "Noto Sans KR",sans-serif;cursor:pointer}
 .share button.pri{background:var(--brand);border-color:var(--brand);color:#fff}
 .cardv{margin-top:12px}.cardv img{width:100%;border-radius:14px;display:block}
-#lmap.night .leaflet-tile-pane{filter:brightness(.32) saturate(.4)}
+
 .walkb{width:100%;min-height:50px;margin-top:12px;border-radius:12px;border:1px solid #4ade80;background:none;color:#4ade80;font:800 16px "Noto Sans KR",sans-serif;cursor:pointer}
 .wstat{margin-top:10px;padding:12px 14px;border-radius:12px;background:#0b0f0c;border:1px solid var(--line);font-size:15px;line-height:1.6;min-height:52px}
 .wstat.warn{border-color:#dc2626;background:#1c0b0b}.wstat b{font-size:17px}
@@ -104,7 +103,7 @@ details.more{margin-top:28px;background:var(--card);border:1px solid var(--line)
 details.more .in{padding-bottom:16px;display:grid;gap:22px}details.more h3{font-size:16px;margin:0 0 8px}
 .lead{font-size:17px;font-weight:700;line-height:1.55;margin:0 0 4px}
 .src{margin-top:28px}#res[hidden]~.src{display:none}
-.pol{width:22px!important;height:22px!important;margin:-11px 0 0 -11px!important;border-radius:6px;background:#1e3a8a;border:2px solid #fff;color:#fff;font:900 12px/18px "Noto Sans KR",sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.pol{width:22px;height:22px;cursor:pointer;box-sizing:border-box;border-radius:6px;background:#1e3a8a;border:2px solid #fff;color:#fff;font:900 12px/18px "Noto Sans KR",sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .pnear{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px}.pnear b{font-size:16px}
 .blist{display:grid;gap:2px;margin:0;padding:0;list-style:none}
 .blist button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:15px "Noto Sans KR",sans-serif;padding:10px 0;cursor:pointer;min-height:44px}
@@ -113,7 +112,8 @@ details.more .in{padding-bottom:16px;display:grid;gap:22px}details.more h3{font-
 .buy.sub{background:none;border:1px solid var(--line);color:var(--ink);font-weight:700}
 .why{color:var(--sub);font-size:14px;margin:4px 0 0}
 .note{font-size:13px;color:var(--dim);line-height:1.6;margin:6px 0 0}.empty{color:var(--sub);font-size:14px}
-.leaflet-popup-content{font:14px/1.5 "Noto Sans KR",sans-serif;margin:10px 12px;color:#111}.leaflet-popup-content b{font-size:15px}
+.kpop{position:relative;min-width:150px;max-width:240px;margin-bottom:12px;padding:10px 28px 10px 12px;background:#fff;color:#111;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.35);font:14px/1.5 "Noto Sans KR",sans-serif}.kpop b{font-size:15px}.kpop .kx{position:absolute;top:2px;right:2px;width:28px;height:28px;border:0;background:none;font-size:18px;color:#666;cursor:pointer}.kpop::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+.kdot{cursor:pointer;box-sizing:border-box;transform:scale(var(--ds,1))}.ktip{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-4px);background:#111;color:#fff;font:700 12px "Noto Sans KR",sans-serif;padding:2px 6px;border-radius:6px;white-space:nowrap}
 @media(max-width:520px){.pick{grid-template-columns:1fr}.grade{font-size:76px}.kv b{font-size:22px}.rt{grid-template-columns:1fr}}
 </style>
 </head>
@@ -124,7 +124,7 @@ details.more .in{padding-bottom:16px;display:grid;gap:22px}details.more h3{font-
 <div id="introBox"><div class="intro"><h1>우리 동네 밤길,<br>몇 등급일까?</h1><div class="ch" id="introChar" aria-hidden="true"></div></div>
 <p class="tease">전국 3,554개 동네 중 A등급은 5곳 중 1곳뿐(밤 11시 기준). 우리 동네는?</p>
 <p class="fun">경찰청 범죄 통계(2023~2025) + 동네 CCTV·비상벨·경찰관서 거리로 계산 · 재미로 보는 참고용</p></div>
-<div class="notice"><b>입력한 내용은 저장되지 않아요</b><span>동네·출발지·도착지는 어디에도 저장하지 않고, 등급 계산은 이 폰 안에서 해요. 지도 그림과 장소 이름 검색만 OpenStreetMap 서버에 요청해요. 이름·연락처·내 위치(GPS)는 받지 않아요.</span></div>
+<div class="notice"><b>입력한 내용은 저장되지 않아요</b><span>동네·출발지·도착지는 어디에도 저장하지 않고, 등급 계산은 이 폰 안에서 해요. 지도 그림과 장소 이름 검색만 카카오 지도 서버에 요청해요. 이름·연락처·내 위치(GPS)는 받지 않아요.</span></div>
 <div class="stepbar" id="stepbar"></div>
 <section class="step" id="st1"><h2><em>1</em>어떤 범죄가 걱정되세요?</h2><div class="rows two" id="crimes"></div></section>
 <section class="step" id="st2" hidden><h2><em>2</em>사는 곳</h2>
@@ -142,7 +142,6 @@ details.more .in{padding-bottom:16px;display:grid;gap:22px}details.more h3{font-
 <p class="note src">동네를 평가하려는 게 아니라, 밤길에 무엇을 조심하면 되는지 알려 드리려는 사이트예요. 자료: 경찰청 범죄 발생 지역별 통계(2023~2025 평균, 시·군·구), 행정안전부 CCTV정보·안전비상벨위치 표준데이터(2026), 행정안전부 주민등록 인구(2026-10), 행정동 경계(vuski/admdongkor), 지도·길 © OpenStreetMap 기여자(ODbL). 범죄 통계는 「범죄가 일어난 곳」 기준이라 번화가·유흥가처럼 사는 사람보다 오가는 사람이 많은 곳은 높게 나와요. 참고용이며 실제 위험을 판정하지 않아요. 외국인 비율 같은 집단 특성은 넣지 않습니다.</p>
 </main>
 <div class="dock"><div class="in"><button class="b2" id="dk2" type="button" hidden>이전</button><button class="b1" id="dk1" type="button">어떤 범죄가 걱정되는지 골라 주세요</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -317,7 +316,7 @@ async function sendLink(){if(!CARD)return;const t=`우리 동네 「${CARD.cond.
  try{await navigator.clipboard.writeText(t+' '+u);$('dk1').textContent='링크를 복사했어요';setTimeout(()=>{if(!$('res').hidden)$('dk1').textContent='친구에게 결과 보내기'},2500)}catch{$('dk1').textContent='주소: '+u}}
 // ── 밤에 이 길 걸어 보기: 밝은 길을 따라 점이 걸어가며 CCTV·비상벨을 켜고, CCTV 없는 구간을 알려 줌 ──
 let WK=null;
-function stopWalk(){if(!WK)return;cancelAnimationFrame(WK.raf);WK.g&&map.removeLayer(WK.g);[lay.c,lay.e].forEach(l=>l&&!map.hasLayer(l)&&l.addTo(map));$('lmap').classList.remove('night');WK=null}
+function stopWalk(){if(!WK||!map){WK=null;return}cancelAnimationFrame(WK.raf);WK.g&&map.removeLayer(WK.g);[lay.c,lay.e].forEach(l=>l&&!map.hasLayer(l)&&l.addTo(map));map.night(0);WK=null}
 // 길을 8m 간격으로 나눠 CCTV(30m)·비상벨(40m)이 닿는지 봄 — 길 비교 숫자와 걷기 숫자가 같은 기준
 function sampleRoute(r){const P=r.path.map(i=>RD.n[i]),p=PT[cur.sggcode]||{c:[],b:[]};
  const S=[];let tot=0;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],D=km(a[0],a[1],b[0],b[1]),k=Math.max(1,Math.ceil(D/8));for(let t=0;t<k;t++){S.push([a[0]+(b[0]-a[0])*t/k,a[1]+(b[1]-a[1])*t/k,tot+D*t/k])}tot+=D}
@@ -329,20 +328,20 @@ function sampleRoute(r){const P=r.path.map(i=>RD.n[i]),p=PT[cur.sggcode]||{c:[],
  const runs=[];let st=null;S.forEach((s,i)=>{if(!lit[i]&&st===null)st=i;if((lit[i]||i===S.length-1)&&st!==null){const D=S[i][2]-S[st][2];if(D>=60)runs.push([st,i,D]);st=null}});
  return {P,S,tot,C,B,lit,runs,dark:Math.round(100*dk/Math.max(1,tot))}}
 function walk(){stopWalk();const {P,S,tot,C,B,lit,runs}=RS.sw||sampleRoute(RS.sf);
- const g=L.layerGroup().addTo(map);$('lmap').classList.add('night');[lay.c,lay.e].forEach(l=>l&&map.removeLayer(l));
- const cm=C.map(o=>L.circleMarker([o.q[0],o.q[1]],{radius:4,color:'#334155',weight:1,fillColor:'#475569',fillOpacity:.9}).addTo(g));
- const bm=B.map(o=>L.circleMarker([o.q[0],o.q[1]],{radius:6,color:'#7c2d12',weight:1,fillColor:'#9a3412',fillOpacity:.9}).addTo(g));
- L.polyline(P,{color:'#1f2937',weight:7,opacity:.9}).addTo(g);
- const me=L.circleMarker(P[0],{radius:8,color:'#fff',weight:3,fillColor:'#fde047',fillOpacity:1}).addTo(g);
- map.fitBounds(L.latLngBounds(P),{padding:[30,30]});
+ const g=KL.layerGroup().addTo(map);map.night(1);[lay.c,lay.e].forEach(l=>l&&map.removeLayer(l));
+ const cm=C.map(o=>KL.circleMarker([o.q[0],o.q[1]],{radius:4,color:'#334155',weight:1,fillColor:'#475569',fillOpacity:.9}).addTo(g));
+ const bm=B.map(o=>KL.circleMarker([o.q[0],o.q[1]],{radius:6,color:'#7c2d12',weight:1,fillColor:'#9a3412',fillOpacity:.9}).addTo(g));
+ KL.polyline(P,{color:'#1f2937',weight:7,opacity:.9}).addTo(g);
+ const me=KL.circleMarker(P[0],{radius:8,color:'#fff',weight:3,fillColor:'#fde047',fillOpacity:1}).addTo(g);
+ map.fitBounds(KL.latLngBounds(P),{padding:[30,30]});
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,dur=reduce?1:Math.min(16000,Math.max(7000,tot*9)),t0=performance.now();
  let ci=0,bi=0,si=0,trailI=0,lastBell='',cur_=null;const ws=$('wstat');ws.hidden=false;$('walkb').textContent='다시 걷기';
  WK={g,raf:0};
- const seg=(i,j,dark)=>L.polyline(S.slice(i,j+1).map(s=>[s[0],s[1]]),{color:dark?'#ef4444':'#fde047',weight:6,opacity:.95}).addTo(g);
+ const seg=(i,j,dark)=>KL.polyline(S.slice(i,j+1).map(s=>[s[0],s[1]]),{color:dark?'#ef4444':'#fde047',weight:6,opacity:.95}).addTo(g);
  const step=now=>{if(!WK)return;const k=Math.min(1,(now-t0)/dur),d=k*tot;
   while(si<S.length-1&&S[si+1][2]<=d)si++;me.setLatLng([S[si][0],S[si][1]]);
   if(si>trailI){seg(trailI,si,!lit[si]);trailI=si}
-  while(ci<C.length&&C[ci].d<=d){const o=C[ci];cm[ci].setStyle({radius:6,color:'#fff',weight:2,fillColor:'#38bdf8'});L.circle([o.q[0],o.q[1]],{radius:30,stroke:false,fillColor:'#38bdf8',fillOpacity:.22}).addTo(g);ci++}
+  while(ci<C.length&&C[ci].d<=d){const o=C[ci];cm[ci].setStyle({radius:6,color:'#fff',weight:2,fillColor:'#38bdf8'});KL.circle([o.q[0],o.q[1]],{radius:30,stroke:false,fillColor:'#38bdf8',fillOpacity:.22}).addTo(g);ci++}
   while(bi<B.length&&B[bi].d<=d){bm[bi].setStyle({radius:9,color:'#fff',weight:2,fillColor:'#f97316'});lastBell=B[bi].q[4]||B[bi].q[3]||'비상벨';bi++}
   const run=runs.find(u=>si>=u[0]&&si<=u[1]),left=Math.max(0,tot-d);
   ws.classList.toggle('warn',!!run);
@@ -371,7 +370,7 @@ function show(x){stopWalk();cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=
    <div class="f"><label for="ob">도착</label><input id="ob" autocomplete="off" placeholder="예: 우리 집 근처 아파트·가게 이름"><div class="sug" id="sb"></div></div>
    <button class="go" id="gobtn" type="button">밝은 길 찾기</button>
    <p class="note" style="margin:0">이름을 쓰거나 지도 빈 곳을 눌러 출발·도착을 정해요. 파란 점(CCTV)·주황 점(비상벨)을 누르면 주소가 나와요.</p>
-   <p class="note" style="margin:0">입력한 출발·도착은 저장하지 않아요. 목록에 없는 이름은 「밝은 길 찾기」를 누를 때 OpenStreetMap 검색에 보내 위치를 찾아요.</p></div>
+   <p class="note" style="margin:0">입력한 출발·도착은 저장하지 않아요. 목록에 없는 이름은 카카오 장소 검색으로 위치를 찾아요.</p></div>
   <div id="lmap" style="margin-top:10px"></div>
   <div class="leg"><span><i style="background:var(--cam)"></i>방범 CCTV</span><span><i style="background:var(--bell)"></i>안심 비상벨</span><span><i style="background:#1e3a8a;border-radius:3px"></i>경찰서·지구대·파출소</span>${canRoute?'<span><i style="background:#16a34a"></i>밝은 길</span><span><i style="background:#64748b"></i>가장 빠른 길</span>':''}</div>
   <div class="pnear" id="pnear" hidden></div>
@@ -393,10 +392,48 @@ function show(x){stopWalk();cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=
  $('res').hidden=false;$('inp').hidden=true;CX={x,c,prot,noC,noB};renderBar('rbar');renderSit();dock();
  $('bsave').onclick=saveCard;$('gobtn').onclick=()=>{if(!RD_LOADING&&!RD)loadRoute(cur);else $('rh').textContent='길 자료를 불러오는 중이에요. 잠깐 뒤 다시 눌러 주세요.'};
  scrollTo(0,0);initMap();setMode('route')}
+// ── 카카오맵 SDK 위에 Leaflet 비슷한 작은 껍데기(점·선·팝업·영역) — 기존 지도 코드를 거의 그대로 씀 ──
+const KKEY='c8c6b0a68c861fb0384786569b3881ca';let KREADY=null;
+function kakaoReady(){return KREADY||(KREADY=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KKEY+'&libraries=services&autoload=false';sc.onload=()=>kakao.maps.load(ok);sc.onerror=()=>{KREADY=null;no()};document.head.appendChild(sc)}))}
+const KL=(()=>{const LL=p=>Array.isArray(p)?new kakao.maps.LatLng(p[0],p[1]):p.lat!=null?new kakao.maps.LatLng(p.lat,p.lng):p;
+ const stopMap=d=>['mousedown','touchstart','click'].forEach(t=>d.addEventListener(t,e=>{try{kakao.maps.event.preventMap()}catch(_){}e.stopPropagation()}));
+ class B{constructor(pts){this.s=90;this.w=180;this.n=-90;this.e=-180;(pts||[]).forEach(p=>this.extend(p))}
+  extend(p){if(p instanceof B){if(p.n>=p.s){this.extend([p.s,p.w]);this.extend([p.n,p.e])}return this}const a=Array.isArray(p)?p:[p.lat,p.lng];this.s=Math.min(this.s,a[0]);this.n=Math.max(this.n,a[0]);this.w=Math.min(this.w,a[1]);this.e=Math.max(this.e,a[1]);return this}
+  contains(p){const a=Array.isArray(p)?p:[p.lat,p.lng];return a[0]>=this.s&&a[0]<=this.n&&a[1]>=this.w&&a[1]<=this.e}
+  pad(r){const b=new B(),dy=(this.n-this.s)*r,dx=(this.e-this.w)*r;b.s=this.s-dy;b.n=this.n+dy;b.w=this.w-dx;b.e=this.e+dx;return b}
+  k(){return new kakao.maps.LatLngBounds(new kakao.maps.LatLng(this.s,this.w),new kakao.maps.LatLng(this.n,this.e))}}
+ let POP=null;const popup=(m,pos,html)=>{POP=POP||new kakao.maps.CustomOverlay({yAnchor:1,zIndex:20,clickable:true});const d=document.createElement('div');d.className='kpop';d.innerHTML=html+'<button type="button" class="kx" aria-label="닫기">×</button>';stopMap(d);d.querySelector('.kx').onclick=()=>POP.setMap(null);POP.setContent(d);POP.setPosition(pos);POP.setMap(m.k)};
+ class Lay{addTo(t){if(t.isGroup)t.add(this);else{this.m=t;this.show(t.k)}return this}removeFrom(){this.show(null);this.m=null}bindPopup(h){this.pop=h;return this}openPopup(){if(this.pop&&this.m)popup(this.m,this.pos(),this.pop)}}
+ class Dot extends Lay{constructor(p,o,icon){super();this.p=LL(p);this.o=Object.assign({},o);this.el=document.createElement('div');
+   if(icon){this.el.className=icon.className;this.el.innerHTML=icon.html}else{this.el.className='kdot';this.sty()}
+   this.ov=new kakao.maps.CustomOverlay({position:this.p,content:this.el,xAnchor:.5,yAnchor:.5,zIndex:icon?6:(this.o.z||4),clickable:true});stopMap(this.el);this.el.addEventListener('click',()=>this.openPopup())}
+  sty(){const o=this.o,r=o.radius||5;this.el.style.cssText=`position:relative;width:${2*r}px;height:${2*r}px;border-radius:50%;background:${o.fillColor};border:${o.weight??1}px solid ${o.color};opacity:${o.fillOpacity??1}`}
+  setStyle(o){Object.assign(this.o,o);const t=this.el.querySelector('.ktip');this.sty();t&&this.el.appendChild(t);return this}
+  setLatLng(p){this.p=LL(p);this.ov.setPosition(this.p);return this}getLatLng(){return {lat:this.p.getLat(),lng:this.p.getLng()}}pos(){return this.p}
+  bindTooltip(t){const d=document.createElement('span');d.className='ktip';d.textContent=t;this.el.appendChild(d);return this}show(k){this.ov.setMap(k)}}
+ class Shape extends Lay{constructor(sh,pts){super();this.sh=sh;this.b=new B(pts)}show(k){this.sh.setMap(k)}getBounds(){return this.b}pos(){return LL([(this.b.s+this.b.n)/2,(this.b.w+this.b.e)/2])}}
+ class G extends Lay{constructor(c){super();this.isGroup=1;this.c=c||[]}add(c){this.c.push(c);if(this.m){c.m=this.m;c.show(this.m.k)}}show(k){this.c.forEach(c=>{c.m=k?this.m:null;c.show(k)})}addTo(t){this.m=t;this.show(t.k);return this}removeFrom(){this.show(null);this.m=null}}
+ const flat=a=>Array.isArray(a[0][0])?a.flat():a;
+ return {
+  map(id){const el=$(id);el.innerHTML='';const k=new kakao.maps.Map(el,{center:new kakao.maps.LatLng(37.5,127),level:4});let dark=null;
+   const m={k,setView(p,z){k.setLevel(Math.max(1,Math.min(14,19-z)));k.setCenter(LL(p))},panTo(p){k.setCenter(LL(p))},
+    fitBounds(b,o){if(!(b instanceof B))b=new B(b);const q=(o&&o.padding&&o.padding[0])||0;k.setBounds(b.k(),q,q,q,q)},invalidateSize(){k.relayout()},
+    removeLayer(l){l&&l.removeFrom()},hasLayer(l){return !!l&&l.m===m},
+    on(t,fn){kakao.maps.event.addListener(k,t,e=>fn({latlng:{lat:e.latLng.getLat(),lng:e.latLng.getLng()}}))},
+    night(on){if(on&&!dark){const c=k.getCenter(),la=c.getLat(),lo=c.getLng();dark=new kakao.maps.Polygon({path:[[la-1,lo-1],[la-1,lo+1],[la+1,lo+1],[la+1,lo-1]].map(LL),strokeWeight:0,fillColor:'#000',fillOpacity:.62,zIndex:0})}dark&&dark.setMap(on?k:null)},
+    remove(){POP&&POP.setMap(null);el.innerHTML=''}};
+   kakao.maps.event.addListener(k,'click',()=>POP&&POP.setMap(null));
+   const ds=()=>{const l=k.getLevel();el.style.setProperty('--ds',l>=6?.45:l===5?.65:l===4?.85:1)};kakao.maps.event.addListener(k,'zoom_changed',ds);ds();return m},
+  circleMarker:(p,o)=>new Dot(p,o),marker:(p,o)=>new Dot(p,{},o.icon),divIcon:o=>o,layerGroup:c=>new G(c),latLngBounds:pts=>new B(pts),
+  polyline:(pts,o)=>new Shape(new kakao.maps.Polyline({path:pts.map(LL),strokeWeight:o.weight||4,strokeColor:o.color,strokeOpacity:o.opacity??1,strokeStyle:o.dashArray?'shortdash':'solid',zIndex:2}),pts),
+  polygon:(rings,o)=>new Shape(new kakao.maps.Polygon({path:rings.map(r=>r.map(LL)),strokeWeight:o.weight||2,strokeColor:o.color,strokeStyle:o.dashArray?'dash':'solid',fillColor:'#000',fillOpacity:o.fill===false?0:.1,zIndex:1}),flat(rings)),
+  circle:(p,o)=>new Shape(new kakao.maps.Circle({center:LL(p),radius:o.radius,strokeWeight:0,fillColor:o.fillColor,fillOpacity:o.fillOpacity??.2,zIndex:1}),[p])}})();
+// 카카오 장소 검색(키워드): 동네 가운데에서 가까운 순, 길 찾기 범위 안만
+function kSearch(q,n){return kakaoReady().then(()=>new Promise(ok=>{new kakao.maps.services.Places().keywordSearch(q,(r,st)=>ok(st===kakao.maps.services.Status.OK?r.map(x=>[x.place_name,x.category_group_name||'검색',+x.y,+x.x]).filter(x=>inBox(x[2],x[3])).slice(0,n):[]),{location:new kakao.maps.LatLng(cur.lat,cur.lon),radius:20000,sort:kakao.maps.services.SortBy.DISTANCE,size:15})})).catch(()=>[])}
 // 경찰서·지구대·파출소·치안센터(오픈스트리트맵). 치안센터는 밤에 비는 곳이 많아 「가장 가까운 곳」에서는 뺌
 const POL={},PK={경찰서:'24시간',지구대:'24시간',파출소:'24시간',치안센터:'낮에만 여는 곳이 많아요',경찰:''};
 function showPolice(all,box){const near=all.filter(q=>!box||box.contains([q[0],q[1]]));
- lay.p=L.layerGroup(near.map(q=>L.marker([q[0],q[1]],{icon:L.divIcon({className:'pol',html:'경'}),keyboard:false,bubblingMouseEvents:false}).bindPopup(`<b>${esc(q[2])}</b><br>${esc(q[3])}${PK[q[3]]?' · '+PK[q[3]]:''}`))).addTo(map);
+ lay.p=KL.layerGroup(near.map(q=>KL.marker([q[0],q[1]],{icon:KL.divIcon({className:'pol',html:'경'}),keyboard:false,bubblingMouseEvents:false}).bindPopup(`<b>${esc(q[2])}</b><br>${esc(q[3])}${PK[q[3]]?' · '+PK[q[3]]:''}`))).addTo(map);
  const open=all.filter(q=>q[3]!=='치안센터').map(q=>({q,d:km(q[0],q[1],cur.lat,cur.lon)})).sort((a,b)=>a.d-b.d)[0];
  if(open){const pn=$('pnear');pn.hidden=false;pn.innerHTML=`가장 가까운 24시간 경찰: <b>${esc(open.q[2])}</b> · 동네 가운데에서 직선 ${fmt(open.d)}<br><span class="sub2" style="color:var(--sub);font-size:14px">급할 땐 112. 지도에서 「경」 표시를 누르면 이름이 나와요.</span>`}
  near.forEach(q=>PLX.push([q[2],'경찰',q[0],q[1]]))}
@@ -404,15 +441,16 @@ let PLX=[];
 const get=(o,k,u)=>o[k]?Promise.resolve(o[k]):fetch(u).then(r=>r.json()).then(j=>o[k]=j).catch(()=>null);
 const popc=q=>`<b>방범 CCTV</b><br>카메라 ${q[2]}대 · ${esc(q[3])}<br>${esc(q[4])}`;
 const popb=q=>`<b>안심 비상벨</b><br>${esc(q[4]||q[3])}${q[4]&&q[3]?' · '+esc(q[3]):''}<br>${q[2]?'경찰 바로 연결':'관리사무소·관제센터 연결'}<br>${esc(q[5])}`;
-function initMap(){if(map){map.remove();map=null}
- map=L.map('lmap',{preferCanvas:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap 기여자'}).addTo(map);
- map.setView([cur.lat,cur.lon],15);lay={};setTimeout(()=>map.invalidateSize(),400);
+async function initMap(){if(map){map.remove();map=null}const me=cur;
+ try{await kakaoReady()}catch(e){$('lmap').innerHTML='<p class="empty" style="padding:20px">지도를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>';return}if(cur!==me)return;
+ map=KL.map('lmap');
+ map.setView([cur.lat,cur.lon],15);lay={};setTimeout(()=>map&&map.invalidateSize(),400);
  Promise.all([get(GEO,cur.code.slice(0,2),'s/'+cur.code.slice(0,2)+'.json'),get(PT,cur.sggcode,'p/'+cur.sggcode+'.json'),get(POL,'all','police.json')]).then(([g,p,pol])=>{
-  const ring=g&&g.g[cur.code];if(ring){lay.b=L.polygon(ring.map(r=>r.map(([x,y])=>[y,x])),{color:'#111',weight:2,dashArray:'6 5',fill:false}).addTo(map);map.fitBounds(lay.b.getBounds(),{padding:[16,16]})}
+  const ring=g&&g.g[cur.code];if(ring){lay.b=KL.polygon(ring.map(r=>r.map(([x,y])=>[y,x])),{color:'#111',weight:2,dashArray:'6 5',fill:false}).addTo(map);map.fitBounds(lay.b.getBounds(),{padding:[16,16]})}
   p=p||{c:[],b:[]};const box=lay.b?lay.b.getBounds().pad(.6):null,inB=(a,o)=>!box||box.contains([a,o]);
-  lay.c=L.layerGroup(p.c.filter(q=>inB(q[0],q[1])).map(q=>L.circleMarker([q[0],q[1]],{radius:5,color:'#fff',weight:1.5,fillColor:'#2563eb',fillOpacity:.95,bubblingMouseEvents:false}).bindPopup(popc(q)))).addTo(map);
+  lay.c=KL.layerGroup(p.c.filter(q=>inB(q[0],q[1])).map(q=>KL.circleMarker([q[0],q[1]],{radius:5,color:'#fff',weight:1.5,fillColor:'#2563eb',fillOpacity:.95,bubblingMouseEvents:false}).bindPopup(popc(q)))).addTo(map);
   showPolice(pol||[],box);
-  lay.bm={};lay.e=L.layerGroup(p.b.map((q,i)=>inB(q[0],q[1])?(lay.bm[i]=L.circleMarker([q[0],q[1]],{radius:7,color:'#fff',weight:2,fillColor:'#e8590c',fillOpacity:1,bubblingMouseEvents:false}).bindPopup(popb(q))):null).filter(Boolean)).addTo(map);
+  lay.bm={};lay.e=KL.layerGroup(p.b.map((q,i)=>inB(q[0],q[1])?(lay.bm[i]=KL.circleMarker([q[0],q[1]],{radius:7,color:'#fff',weight:2,fillColor:'#e8590c',fillOpacity:1,bubblingMouseEvents:false}).bindPopup(popb(q))):null).filter(Boolean)).addTo(map);
   const own=lay.b?lay.b.getBounds():null,near=p.b.map((q,i)=>({q,i,d:km(q[0],q[1],cur.lat,cur.lon)})).filter(o=>!own||own.contains([o.q[0],o.q[1]])).sort((a,b)=>a.d-b.d).slice(0,12);
   $('blist').innerHTML=near.length?near.map(o=>`<li><button data-i="${o.i}">${esc(o.q[4]||o.q[3]||'비상벨')}${o.q[2]?' · 경찰 연결':''}<small>${esc(o.q[5])}</small></button></li>`).join(''):'<li class="empty">이 동네에 등록된 비상벨이 없어요.</li>';
   $('blist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const m=lay.bm[b.dataset.i];if(!m)return;$('lmap').scrollIntoView({behavior:'smooth',block:'center'});map.setView(m.getLatLng(),18);setTimeout(()=>m.openPopup(),400)})});
@@ -466,7 +504,7 @@ let PL=[],PT_={};
 function inBox(lat,lon){const b=RD&&RD.bb;return !b||(lat>=b[0]&&lat<=b[2]&&lon>=b[1]&&lon<=b[3])}
 function setPt(w,lat,lon,label){if(!RD||!RD.main)return;stopWalk();if(!inBox(lat,lon)){$('rh').textContent='이 시·군·구 안에서만 길을 찾을 수 있어요.';return}
  const n=nearest(lat,lon),k='m'+w;['lf','ls'].forEach(x=>RS[x]&&map.removeLayer(RS[x]));$('rr').innerHTML='';RS[k]&&map.removeLayer(RS[k]);RS[w]=n;
- RS[k]=L.circleMarker(RD.n[n],{radius:9,color:'#111',weight:2,fillColor:w==='a'?'#16a34a':'#dc2626',fillOpacity:1}).addTo(map).bindTooltip(w==='a'?'출발':'도착',{permanent:true,direction:'top'});
+ RS[k]=KL.circleMarker(RD.n[n],{radius:9,color:'#111',weight:2,fillColor:w==='a'?'#16a34a':'#dc2626',fillOpacity:1}).addTo(map).bindTooltip(w==='a'?'출발':'도착',{permanent:true,direction:'top'});
  $(w==='a'?'oa':'ob').value=label||'지도에서 고른 곳';RS['l'+w]=$(w==='a'?'oa':'ob').value;
  if(RS.a!=null&&RS.b!=null){$('rh').textContent='두 길을 비교해 보세요.';solve()}else{$('rh').innerHTML=RS.a==null?'<b>출발</b>할 곳을 정해 주세요.':'이제 <b>도착</b>할 곳을 정해 주세요.';map.panTo(RD.n[n],{animate:false})}}
 const norm=t=>t.replace(/\s+/g,'').toLowerCase();
@@ -477,14 +515,14 @@ function odInit(){$('gobtn').onclick=()=>{if(!RD||!RD.main){$('rh').textContent=
  inp.oninput=()=>{const q=norm(inp.value);clearTimeout(tm);if(q.length<2){box.style.display='none';return}
   const RK={'역':0,'학교':1,'아파트':2,'공원':3,'시설':4,'병원':4,'건물':5,'가게':6,'명소':6,'사무실':7,'지역':7,'장소':8,'정류장':9,'주소':10},sn=new Set();
   const loc=cands(q,w).filter(x=>!sn.has(x[0])&&sn.add(x[0])).slice(0,8);render(loc);
-  if(!loc.length){box.innerHTML='<p class="note" style="padding:10px 12px;margin:0">목록에 없어요. 「밝은 길 찾기」를 누르면 지도에서 찾아보고, 아니면 지도를 직접 눌러 주세요.</p>';box.style.display='block'}};
+  if(loc.length<3)tm=setTimeout(()=>kSearch(inp.value,6).then(r=>{if(norm(inp.value)!==q)return;const all=loc.concat(r.filter(x=>!sn.has(x[0]))).slice(0,8);if(all.length)render(all);else{box.innerHTML='<p class="note" style="padding:10px 12px;margin:0">이 근처에서 못 찾았어요. 다른 이름으로 써 보거나 지도를 직접 눌러 주세요.</p>';box.style.display='block'}}),350)};
  inp.onblur=()=>setTimeout(()=>box.style.display='none',400);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();resolve(w)}}})}
 // 「길 찾기」 버튼·엔터: 후보를 안 골랐으면 쓴 글자와 가장 맞는 장소로
 // 이름이 맞는 장소 중 범위 안, 정확히 같은 이름 → 가까운 곳(상대 지점이 있으면 그쪽, 없으면 동네 가운데) 순
 function cands(q,w){const o=w&&RS[w==='a'?'b':'a']!=null?RD.n[RS[w==='a'?'b':'a']]:[cur.lat,cur.lon],RK={'역':0,'학교':1,'아파트':2,'공원':3,'시설':4,'병원':4,'건물':5,'가게':6,'명소':6,'사무실':7,'지역':7,'장소':8,'정류장':9,'주소':10};
  return PL.concat(PLX).filter(x=>norm(x[0]).includes(q)&&inBox(x[2],x[3])).map(x=>[x,km(x[2],x[3],o[0],o[1])]).sort((a,b)=>(norm(b[0][0])===q)-(norm(a[0][0])===q)||Math.floor(a[1]/500)-Math.floor(b[1]/500)||(RK[a[0][1]]??8)-(RK[b[0][1]]??8)||a[1]-b[1]).map(z=>z[0])}
 function best(t,w){const q=norm(t);return q.length<2?null:cands(q,w)[0]||null}
-async function resolve(only){for(const w of only?[only]:['a','b']){if(RS[w]!=null&&RS['l'+w]===$(w==='a'?'oa':'ob').value)continue;const t=$(w==='a'?'oa':'ob').value;let x=best(t,w);if(!x&&t.trim().length>1){const b=RD.bb;try{const j=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:t,format:'jsonv2',countrycodes:'kr',limit:1,'accept-language':'ko',viewbox:`${b[1]},${b[2]},${b[3]},${b[0]}`,bounded:1})).then(r=>r.json());if(j[0])x=[j[0].name||t,'검색',+j[0].lat,+j[0].lon]}catch{}}if(!x){if(t.trim())$('rh').textContent=`「${t}」을(를) 이 근처에서 못 찾았어요. 다른 이름으로 쓰거나 지도에서 눌러 주세요.`;continue}setPt(w,x[2],x[3],x[0])}}
+async function resolve(only){for(const w of only?[only]:['a','b']){if(RS[w]!=null&&RS['l'+w]===$(w==='a'?'oa':'ob').value)continue;const t=$(w==='a'?'oa':'ob').value;let x=best(t,w);if(!x&&t.trim().length>1){const r=await kSearch(t,1);if(r[0])x=r[0]}if(!x){if(t.trim())$('rh').textContent=`「${t}」을(를) 이 근처에서 못 찾았어요. 다른 이름으로 쓰거나 지도에서 눌러 주세요.`;continue}setPt(w,x[2],x[3],x[0])}}
 function clearRoute(){stopWalk();['ma','mb','lf','ls'].forEach(k=>RS[k]&&map.removeLayer(RS[k]));$('rr').innerHTML=''}
 function dij(w){const N=RD.n.length,dist=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),pe=new Int32Array(N).fill(-1),H=[[0,RS.a]];dist[RS.a]=0;
  const push=v=>{H.push(v);let i=H.length-1;while(i){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
@@ -496,7 +534,7 @@ function stat(r){const o=sampleRoute(r);r.o=o;return {len:o.tot,min:Math.max(1,M
 const fmt=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km';
 function solve(){stopWalk();const f=dij(e=>e[2]),sf=dij(e=>e[2]*(e[3]?1:2.2)*PEN[e[5]]/(1+.15*Math.min(e[4],2)));
  if(!f||!sf){$('rr').innerHTML='<p class="empty">두 곳을 잇는 길을 찾지 못했어요. 조금 다른 곳을 눌러 보세요.</p>';return}
- const ll=r=>r.path.map(i=>RD.n[i]);RS.lf=L.polyline(ll(f),{color:'#64748b',weight:5,dashArray:'8 8',opacity:.9}).addTo(map);RS.ls=L.polyline(ll(sf),{color:'#16a34a',weight:7,opacity:.9}).addTo(map);
+ const ll=r=>r.path.map(i=>RD.n[i]);RS.lf=KL.polyline(ll(f),{color:'#64748b',weight:5,dashArray:'8 8',opacity:.9}).addTo(map);RS.ls=KL.polyline(ll(sf),{color:'#16a34a',weight:7,opacity:.9}).addTo(map);
  map.invalidateSize();map.fitBounds(RS.ls.getBounds().extend(RS.lf.getBounds()),{padding:[30,30],animate:false});
  const A=stat(f),B=stat(sf),far=A.len>4000,bn=B.bell.slice(0,4).map(q=>esc(q[4]||q[3])).join(', ');
  $('rr').innerHTML=`<div class="rt"><div><b>가장 빠른 길</b><span class="big">${fmt(A.len)}</span><span> · 걸어서 ${A.min}분</span><br><span>CCTV 지점 ${A.cam}곳 · 비상벨 ${A.bell.length}개 · CCTV 없는 구간 ${A.dark}%</span></div>
