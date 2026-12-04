@@ -34,8 +34,8 @@ h2{font-size:17px;margin:0 0 10px}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kv div{border-top:2px solid var(--line);padding-top:6px}.kv b{font:900 26px/1.1 "Noto Sans KR",sans-serif;display:block}.kv span{font-size:13px;color:var(--sub)}
 #lmap{height:min(70vh,560px);border-radius:14px;overflow:hidden;background:#ddd}
-.tg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.tg button{min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:14px "Noto Sans KR",sans-serif;cursor:pointer}
-.tg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tg,.tg2{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.tg button,.tg2 button{min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:14px "Noto Sans KR",sans-serif;cursor:pointer}
+.tg button[aria-pressed=true],.tg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--sub);margin-top:8px}
 .leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid #fff}
 .hint{font-size:15px;margin:10px 0 0}
@@ -58,6 +58,9 @@ h2{font-size:17px;margin:0 0 10px}
 .walkb{width:100%;min-height:50px;margin-top:12px;border-radius:12px;border:1px solid #4ade80;background:none;color:#4ade80;font:800 16px "Noto Sans KR",sans-serif;cursor:pointer}
 .wstat{margin-top:10px;padding:12px 14px;border-radius:12px;background:#0b0f0c;border:1px solid var(--line);font-size:15px;line-height:1.6;min-height:52px}
 .wstat.warn{border-color:#dc2626;background:#1c0b0b}.wstat b{font-size:17px}
+.tops{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.tops button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:15px "Noto Sans KR",sans-serif;text-align:left;cursor:pointer}
+.tops .n{font:900 18px "Noto Sans KR",sans-serif;width:22px;color:var(--sub)}.tops .nm{flex:1;min-width:0}.tops .nm small{display:block;color:var(--sub);font-size:12px}.tops .g{font:400 26px "Black Han Sans",sans-serif}
+.tops button.me{border-color:var(--brand)}.tops button.me .n{color:var(--brand)}
 .blist{display:grid;gap:2px;margin:0;padding:0;list-style:none}
 .blist button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:15px "Noto Sans KR",sans-serif;padding:10px 0;cursor:pointer;min-height:44px}
 .blist small{display:block;color:var(--sub);font-size:13px}
@@ -168,10 +171,23 @@ function dat(x){const c=CR[x.ck],sg=SG[x.sido+'|'+x.sgg],noC=sg.site===0,noB=sg.
  return {sex:c.sex_pct,viol:c.viol_pct,theft:c.theft_pct,fraud:c.fraud_pct,rob:c.rob_pct??c.viol_pct,asl:c.asl_pct??c.viol_pct,cam,pro:.6*cam+.4*bp,bell:noB?'–':x.bell,camT:noC?'자료 미등록':x.cam.toLocaleString()+'대',camR:noC?'자료 미등록':(x.cam/x.pop*1e3).toFixed(1)+'대',ck:x.ck}}
 // 상황마다 전국 동네 점수 분포로 등급 나누기: A 상위 20%·B 25%·C 25%·D 20%·E 10% (혼자·밤 11시 기준)
 const CUT={};function cut(k){if(CUT[k])return CUT[k];const v=DD.filter(d=>d.pop>500).map(d=>SIT[k].f(dat(d))).sort((a,b)=>a-b),q=p=>v[Math.floor(p*(v.length-1))];const c=[q(.8),q(.55),q(.3),q(.1)];c.v=v;return CUT[k]=c}
+// ── 같은 시·구(또는 시·도) 안에서 고른 범죄 기준으로 안전한 동네 TOP 5 — 위험 순위는 만들지 않음 ──
+let TOPS='sido';
+function renderTop(adj){const {x}=CX,S_=SIT[ST.s],C_=cut(ST.s),gr=v=>v>=C_[0]?'A':v>=C_[1]?'B':v>=C_[2]?'C':v>=C_[3]?'D':'E';
+ const pool=DD.filter(d=>d.pop>500&&d.sido===x.sido&&(TOPS==='sido'||d.sgg===x.sgg)).map(d=>({d,v:S_.f(dat(d))+adj})).sort((a,b)=>b.v-a.v||a.d.dong.localeCompare(b.d.dong));
+ const me=pool.findIndex(o=>o.d.code===x.code),top=pool.slice(0,5),area=TOPS==='sgg'?x.sgg:x.sido;
+ const li=(o,i)=>`<li><button type="button" data-c="${o.d.code}"${o.d.code===x.code?' class="me"':''}><span class="n">${i+1}</span><span class="nm">${esc(TOPS==='sido'?o.d.sgg+' ':'')}${esc(o.d.dong)}${o.d.code===x.code?'<small>우리 동네</small>':''}</span><span class="g">${gr(o.v)}</span></button></li>`;
+ $('top').innerHTML=`<h2>${esc(area)} ${esc(S_.n)} 안전한 동네 TOP ${top.length}</h2>
+  <div class="tg2" style="margin-top:8px"><button data-t="sido" aria-pressed="${TOPS==='sido'}">${esc(x.sido)} 전체</button><button data-t="sgg" aria-pressed="${TOPS==='sgg'}">${esc(x.sgg)} 안에서</button></div>
+  <ol class="tops">${top.map(li).join('')}</ol>
+  ${me>=5?`<ol class="tops" style="margin-top:6px">${li(pool[me],me)}</ol>`:''}
+  <p class="note">${esc(area)} ${pool.length}곳 중 우리 동네는 ${me+1}번째예요. ${TOPS==='sgg'?'경찰 범죄 통계는 시·군·구 단위라, 같은 구 안에서는 주민 수에 비해 CCTV·비상벨이 많은 순서예요.':'범죄 통계(시·군·구)와 동네별 CCTV·비상벨 수를 함께 본 순서예요.'} 누르면 그 동네 결과를 볼 수 있어요.</p>`;
+ $('top').querySelectorAll('.tg2 button').forEach(b=>b.onclick=()=>{TOPS=b.dataset.t;renderTop(adj)});
+ $('top').querySelectorAll('.tops button').forEach(b=>b.onclick=()=>{const d=DD.find(z=>z.code===b.dataset.c);if(d&&d.code!==x.code){show(d);try{gtag('event','top5_click',{from:x.code,to:d.code})}catch(e){}}})}
 function renderSit(){const {x}=CX,S_=SIT[ST.s],d=dat(x);
  let sc=S_.f(d)+(S_.ti?TIME[ST.t][1]:0)+(ST.s==='fraud'?(ST.w===2?-10:0):WHO[ST.w][1]);sc=Math.max(1,Math.min(99,Math.round(sc)));
  const C_=cut(ST.s),raw=S_.f(d)+(S_.ti?TIME[ST.t][1]:0)+(ST.s==='fraud'?(ST.w===2?-10:0):WHO[ST.w][1]),g=raw>=C_[0]?'A':raw>=C_[1]?'B':raw>=C_[2]?'C':raw>=C_[3]?'D':'E',cond=`${S_.n} · ${WHO[ST.w][0]}${S_.ti?' · '+TIME[ST.t][0]:''}`;
- $('head').innerHTML=`<div class="grade">${g}</div><div class="who">${face(g)}</div><div><div class="place">${esc(x.sgg)} ${esc(x.dong)}</div><div class="sc">${esc(cond)}</div><div class="sc">전국 동네를 100곳으로 치면 안전한 순서로 ${Math.max(1,Math.min(100,Math.round(100*C_.v.filter(q=>q>raw).length/C_.v.length)+1))}번째</div></div>`;
+ renderTop(raw-S_.f(d));$('head').innerHTML=`<div class="grade">${g}</div><div class="who">${face(g)}</div><div><div class="place">${esc(x.sgg)} ${esc(x.dong)}</div><div class="sc">${esc(cond)}</div><div class="sc">전국 동네를 100곳으로 치면 안전한 순서로 ${Math.max(1,Math.min(100,Math.round(100*C_.v.filter(q=>q>raw).length/C_.v.length)+1))}번째</div></div>`;
  const shop=S_.shop.map((k,i)=>`<b>${SHOP[k][0]}</b><p class="why">${SHOP[k][2]}</p><a class="buy${i?' sub':''}" href="${L_(SHOP[k][1])}" target="_blank" rel="sponsored noopener">쿠팡에서 ${SHOP[k][0]} 보기</a>`).join('<div style="height:10px"></div>');
  $('sit').innerHTML=`<h2>왜 ${g}등급?</h2><ul class="why2">${S_.why(d).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
   <h2 style="margin-top:14px">이럴 땐 이렇게</h2><ol class="tip">${S_.tip.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
@@ -254,6 +270,7 @@ function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];const c=
   <div class="opt"><select id="sw" aria-label="누구와">${WHO.map((w,i)=>`<option value="${i}"${i===ST.w?' selected':''}>${w[0]}</option>`).join('')}</select><select id="stm" aria-label="시간">${TIME.map((t,i)=>`<option value="${i}"${i===ST.t?' selected':''}>${t[0]}</option>`).join('')}</select></div></section>
  <section class="card head" id="head"></section>
  <section class="card"><div class="share"><button class="pri" id="bsave" type="button">결과 카드 저장</button><button id="bsend" type="button">친구에게 보내기</button></div><div class="cardv" id="cardv" hidden></div></section>
+ <section class="card" id="top"></section>
  <section class="card" id="sit"></section>
  <section class="card"><h2>범죄 주의 · ${esc(x.ck)} 기준</h2>${rows}<p class="note">전국 230개 시·군·구 중 인구 대비 순위예요. 「높음」은 상위 30% 안이라는 뜻이에요.</p></section>
  <section class="card"><h2>지켜 주는 것 · ${esc(x.dong)}</h2><div class="kv">
