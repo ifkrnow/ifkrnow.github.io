@@ -41,7 +41,7 @@ select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{ou
 h2{font-size:17px;margin:0 0 10px}
 .row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.2em;gap:10px;align-items:center;font-size:15px;padding:5px 0}
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
-.bar i.hi{background:var(--brand)}.lv{text-align:right;color:var(--sub);font-size:14px;white-space:nowrap}
+.bar i.hi{background:var(--brand)}.lv{text-align:right;color:var(--sub);font-size:14px;white-space:nowrap}.lv small{display:block;font-size:12px;color:var(--dim)}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kv div{border-top:2px solid var(--line);padding-top:6px}.kv b{font:900 26px/1.1 "Noto Sans KR",sans-serif;display:block}.kv span{font-size:13px;color:var(--sub)}
 #lmap{height:min(62vh,520px);border-radius:14px;overflow:hidden;background:#ddd}
@@ -122,9 +122,9 @@ details.more .in{padding-bottom:16px;display:grid;gap:22px}details.more h3{font-
 <header class="top"><b>ifkr<i>.</i>now</b><small>우리 동네 밤길 지도</small></header>
 <div id="inp">
 <div id="introBox"><div class="intro"><h1>우리 동네 밤길,<br>몇 등급일까?</h1><div class="ch" id="introChar" aria-hidden="true"></div></div>
-<p class="tease">전국 3,554개 동네 중 A등급은 5곳 중 1곳뿐. 우리 동네는?</p>
-<p class="fun">경찰청 범죄 통계 + 동네 CCTV·비상벨로 계산 · 재미로 보는 참고용</p></div>
-<div class="notice"><b>입력한 내용은 저장되지 않아요</b><span>동네·출발지·도착지는 어디에도 저장하지 않고, 이 폰 안에서만 계산해요. 이름·연락처·내 위치도 받지 않아요.</span></div>
+<p class="tease">전국 3,554개 동네 중 A등급은 5곳 중 1곳뿐(밤 11시 기준). 우리 동네는?</p>
+<p class="fun">경찰청 범죄 통계(2025) + 동네 CCTV·비상벨·경찰관서 거리로 계산 · 재미로 보는 참고용</p></div>
+<div class="notice"><b>입력한 내용은 저장되지 않아요</b><span>동네·출발지·도착지는 어디에도 저장하지 않고, 등급 계산은 이 폰 안에서 해요. 지도 그림과 장소 이름 검색만 OpenStreetMap 서버에 요청해요. 이름·연락처·내 위치(GPS)는 받지 않아요.</span></div>
 <div class="stepbar" id="stepbar"></div>
 <section class="step" id="st1"><h2><em>1</em>어떤 범죄가 걱정되세요?</h2><div class="rows two" id="crimes"></div></section>
 <section class="step" id="st2" hidden><h2><em>2</em>사는 곳</h2>
@@ -147,10 +147,10 @@ details.more .in{padding-bottom:16px;display:grid;gap:22px}details.more h3{font-
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const LV=p=>p>=90?'매우 높음':p>=70?'높음':p>=40?'보통':'낮음';
+const LV=p=>p>=90?'매우 높음':p>=69?'높음':p>=40?'보통':'낮음';
 const CK={sex:'성범죄',rob:'강도',asl:'폭행·상해',kill:'살인·살인미수',theft:'절도'};
 const L_=c=>'https://link.coupang.com/a/'+c;
-const SHOP={alarm:['호신용 경보기','jbtTYutPYy','당기면 큰 소리가 나요. 가방에 달아 두세요.'],lock:['현관문 보조 잠금장치','jbtT39YIU0','빈집 절도는 대부분 문으로 들어와요.'],
+const SHOP={alarm:['호신용 경보기','jbtTYutPYy','당기면 큰 소리가 나요. 가방에 달아 두세요.'],lock:['현관문 보조 잠금장치','jbtT39YIU0','현관도 보조 잠금까지 걸면 한 번 더 막아요.'],
  win:['창문 잠금장치','jbtT9z4QZo','저층·베란다 창문은 잠금장치 하나로 막아요.'],cam:['실내용 홈캠','jbtUegI17s','집을 비울 때 폰으로 확인해요.'],
  bellcam:['스마트 초인종 도어캠','jbtUiXYxDE','문을 열기 전에 누구인지 먼저 봐요.'],door:['도어 경보기','jbtUnFMblY','문이 열리면 바로 울려요. 혼자 사는 집에 좋아요.'],
  whistle:['호루라기','iHsx2lIfIq','소리로 주변에 알려요.'],light:['LED 손전등','iHsxvYACYe','어두운 골목길엔 불빛부터.']};
@@ -160,11 +160,11 @@ function openOut(url){const ua=navigator.userAgent;
  if(/iPhone|iPad/i.test(ua)){location.href='x-safari-'+url;setTimeout(()=>{if(document.visibilityState==='visible')location.href=url},1200);return true}return false}
 const RT=['3017059700','4139059600','1168064000'];
 let K,DD=[],CR={},SG={},GEO={},PT={},cur=null,camPct=null,map=null,lay={},mode='view',RD=null,RS={};
-Promise.all([fetch('dongs.json').then(r=>r.json()),fetch('crime.json').then(r=>r.json())]).then(([d,c])=>{
+Promise.all([fetch('dongs.json?v=2').then(r=>r.json()),fetch('crime.json?v=2').then(r=>r.json())]).then(([d,c])=>{
  K=d.k;DD=d.d.map(r=>Object.fromEntries(K.map((k,i)=>[k,r[i]])));CR=c.d;
  DD.forEach(x=>{const k=x.sido+'|'+x.sgg;(SG[k]=SG[k]||{site:0,bell:0});SG[k].site+=x.site;SG[k].bell+=x.bell});
  const per=DD.filter(x=>x.pop>500).map(x=>x.cam/x.pop*1e3).sort((a,b)=>a-b);camPct=v=>Math.round(100*per.filter(p=>p<v).length/(per.length-1));
- $('sido').innerHTML+=[...new Set(DD.map(x=>x.sido))].sort().map(s=>`<option>${esc(s)}</option>`).join('');$('load').hidden=true;initSteps()});
+ $('sido').innerHTML+=[...new Set(DD.map(x=>x.sido))].sort().map(s=>`<option>${esc(s)}</option>`).join('');$('load').hidden=true;initSteps()}).catch(()=>{$('load').textContent='자료를 불러오지 못했어요. 새로고침해 주세요.'});
 $('sido').onchange=()=>{const s=$('sido').value,g=[...new Set(DD.filter(x=>x.sido===s).map(x=>x.sgg))].sort();
  $('sgg').innerHTML='<option value="">시·군·구</option>'+g.map(v=>`<option>${esc(v)}</option>`).join('');$('sgg').disabled=!s;$('dong').disabled=true;$('dong').innerHTML='<option value="">동·읍·면</option>'};
 $('sgg').onchange=()=>{const s=$('sido').value,g=$('sgg').value,ds=DD.filter(x=>x.sido===s&&x.sgg===g).sort((a,b)=>a.dong.localeCompare(b.dong,'ko'));
@@ -202,31 +202,35 @@ const face=g=>charSVG(g==='E'?'D':g);
 const WHO=[['혼자',0],['아이와 함께',-6],['어르신과 함께',-6]],TIME=[['저녁 8시',8],['밤 11시',0],['새벽 2시',-10]];
 const SAFE='https://www.sexoffender.go.kr/';
 const SIT={
- sex:{n:'성범죄',f:d=>.55*(100-d.sex)+.45*d.pro,ti:1,
-  why:d=>[`성범죄 주의 ${LV(d.sex)} (${d.ck} 기준, 인구 대비)`,`방범 CCTV ${d.camT} · 안심 비상벨 ${d.bell}${d.bell==='–'?'':'개'}`],
+ sex:{n:'성범죄',f:d=>.55*(100-d.sex)+.45*d.p.sex,ti:1,
+  why:d=>[`성범죄 주의 ${LV(d.sex)} (${d.ck} 기준, 인구 대비)`,`방범 CCTV ${d.camT} · 안심 비상벨 ${d.bell}${d.bell==='–'?'':'개'}`,`가장 가까운 지구대·파출소 ${d.polT} (동네 가운데에서 직선)`],
   tip:['밝은 큰길로, 이어폰은 한쪽만|조금 돌아가도 가게 불빛이 있는 길이 안전해요.','따라오면 집 말고 편의점으로|집으로 가면 집을 알려 주게 돼요. 편의점이나 「아동·여성 안전지킴이집」으로 들어가요.','말 못 하면 112 누르고 「똑똑」|전화기를 두드리기만 해도 경찰이 위급 신고로 받아요.'],
   shop:['alarm','light'],links:[[SAFE,'우리 동네 성범죄자 확인하기 (성범죄자 알림e)']]},
- rob:{n:'강도',f:d=>.5*(100-(.6*d.rob+.4*d.viol))+.5*d.pro,ti:1,
-  why:d=>[`강도 주의 ${LV(d.rob)} · 강력범죄 ${LV(d.viol)} (${d.ck} 기준)`,`가까운 비상벨 ${d.bell==='–'?'자료 없음':d.bell+'개'} · 방범 CCTV ${d.camT}`],
+ rob:{n:'강도',f:d=>.5*(100-(.6*d.rob+.4*d.viol))+.5*d.p.rob,ti:1,
+  why:d=>[`강도 주의 ${LV(d.rob)} · 폭력·강력범죄 ${LV(d.viol)} (${d.ck} 기준)`,`가까운 비상벨 ${d.bell==='–'?'자료 없음':d.bell+'개'} · 방범 CCTV ${d.camT}`,`가장 가까운 지구대·파출소 ${d.polT} (동네 가운데에서 직선)`],
   tip:['휴대폰·지갑은 가방 안에|밤길에 비싼 물건을 드러내지 않는 게 첫 번째예요.','만나면 버티지 말고 물건부터|몸이 먼저예요. 안전한 곳에 간 뒤 112에 신고해요.','「택배·점검」이면 문 열기 전 확인|인터폰으로 먼저 보고, 관리사무소·회사에 전화로 확인해요.'],
   shop:['alarm','door','bellcam'],links:[]},
- asl:{n:'폭행',f:d=>.5*(100-d.asl)+.5*d.pro,ti:1,
-  why:d=>[`폭행·상해 주의 ${LV(d.asl)} (${d.ck} 기준, 인구 대비)`,`방범 CCTV ${d.camT} · 비상벨 ${d.bell}${d.bell==='–'?'':'개'}`],
+ asl:{n:'폭행',f:d=>.5*(100-d.asl)+.5*d.p.asl,ti:1,
+  why:d=>[`폭행·상해 주의 ${LV(d.asl)} (${d.ck} 기준, 인구 대비)`,`가장 가까운 지구대·파출소 ${d.polT} (동네 가운데에서 직선)`,`방범 CCTV ${d.camT} · 비상벨 ${d.bell}${d.bell==='–'?'':'개'}`],
   tip:['시비가 붙으면 대꾸 말고 떠나기|이기는 것보다 피하는 게 안전해요.','새벽 술집 거리는 돌아가기|폭행은 술자리 근처, 새벽 시간에 몰려요.','맞았다면 112 → 병원 진단서|근처 CCTV 위치를 기억해 두면 증거가 돼요.'],
   shop:['whistle','alarm'],links:[]},
- kill:{n:'칼부림·살인',f:d=>.5*(100-(.5*d.kill+.5*d.viol))+.5*d.pro,ti:1,
-  why:d=>[`살인·살인미수 ${LV(d.kill)} · 강력범죄 ${LV(d.viol)} (${d.ck} 기준)`,`방범 CCTV ${d.camT} · 비상벨 ${d.bell}${d.bell==='–'?'':'개'}`,'경찰 통계엔 「칼부림」 항목이 따로 없어서 살인·살인미수 통계로 봐요.'],
+ kill:{n:'칼부림·살인',f:d=>.5*(100-(.5*d.kill+.5*d.viol))+.5*d.p.kill,ti:1,
+  why:d=>[`살인·살인미수 ${LV(d.kill)} · 폭력·강력범죄 ${LV(d.viol)} (${d.ck} 기준)`,`가장 가까운 지구대·파출소 ${d.polT} · 방범 CCTV ${d.camT}`,'경찰 통계엔 「칼부림」 항목이 따로 없어서 살인·살인미수 통계로 봐요.'],
   tip:['맞서지 말고 반대쪽 건물 안으로|영상 찍지 말고 바로 뛰어 가게·건물로 들어가요.','숨었으면 무음, 문자로 112|문을 잠그고 휴대폰을 무음으로. 문자 신고도 돼요.','다친 사람은 119, 천으로 세게 눌러 지혈|깨끗한 천으로 상처를 꾹 누르고 있어요.'],
   shop:['alarm','whistle'],links:[]},
- theft:{n:'절도·빈집털이',f:d=>.75*(100-d.theft)+.25*d.cam,ti:0,
-  why:d=>[`절도 주의 ${LV(d.theft)} (${d.ck} 기준)`,`주민 1천 명당 CCTV ${d.camR}`],
+ theft:{n:'절도·빈집털이',f:d=>.75*(100-d.theft)+.25*d.p.theft,ti:0,
+  why:d=>[`절도 주의 ${LV(d.theft)} (${d.ck} 기준, 소매치기·차량 절도 포함)`,`주민 1천 명당 CCTV ${d.camR} · 가장 가까운 지구대·파출소 ${d.polT}`],
   tip:['여행 전 「빈집 사전 신고」|가까운 지구대·파출소에 알리면 순찰을 더 돌아 줘요(지역마다 달라요).','택배·우편물 쌓이지 않게|배송을 멈추거나 이웃에게 부탁해요.','저층 창문·베란다 잠금 확인|빈집털이는 창문으로 가장 많이 들어와요.'],
   shop:['win','lock','cam'],links:[]}};
 let ST={s:'sex',w:0,t:1},CX=null;
 const bellPct=(()=>{let f=null;return x=>{if(!f){const v=DD.filter(d=>d.pop>500).map(d=>d.bell/d.pop*1e3).sort((a,b)=>a-b);f=y=>Math.round(100*v.filter(q=>q<y).length/(v.length-1))}return f(x)}})();
 // 동네 자료: 범죄(구) + CCTV·비상벨(동, 주민 수 대비 전국 순위). 자료 미등록 시군구는 가운데값 50
-function dat(x){const c=CR[x.ck],sg=SG[x.sido+'|'+x.sgg],noC=sg.site===0,noB=sg.bell===0,cam=noC||!x.pop?50:camPct(x.cam/x.pop*1e3),bp=noB||!x.pop?50:bellPct(x.bell/x.pop*1e3);
- return {sex:c.sex_pct,viol:c.viol_pct,theft:c.theft_pct,fraud:c.fraud_pct,rob:c.rob_pct??c.viol_pct,asl:c.asl_pct??c.viol_pct,kill:c.kill_pct??c.viol_pct,cam,pro:.6*cam+.4*bp,bell:noB?'–':x.bell,camT:noC?'자료 미등록':x.cam.toLocaleString()+'대',camR:noC?'자료 미등록':(x.cam/x.pop*1e3).toFixed(1)+'대',ck:x.ck}}
+const polPct=(()=>{let v=null;return y=>{if(!v)v=DD.filter(d=>d.pop>500&&d.pd!=null).map(d=>d.pd).sort((a,b)=>a-b);return Math.round(100*v.filter(q=>q>y).length/(v.length-1))}})();
+// 범죄마다 동네에서 중요한 것이 다름: 성범죄=비상벨·CCTV, 폭행·칼부림=경찰 출동 거리, 절도=CCTV
+const PW={sex:[.45,.35,.2],rob:[.5,.2,.3],asl:[.45,.1,.45],kill:[.4,.2,.4],theft:[.7,0,.3]};
+function dat(x){const c=CR[x.ck],sg=SG[x.sido+'|'+x.sgg],noC=sg.site===0,noB=sg.bell===0,cam=noC||!x.pop?50:camPct(x.cam/x.pop*1e3),bp=noB||!x.pop?50:bellPct(x.bell/x.pop*1e3),noP=x.pd==null,pol=noP?50:polPct(x.pd);
+ const p={};for(const k in PW){const w=PW[k];p[k]=w[0]*cam+w[1]*bp+w[2]*pol}
+ return {p,pol,pd:x.pd,polT:noP?'자료 없음':(x.pd<1?Math.round(x.pd*1000)+'m':x.pd.toFixed(1)+'km')+(x.pd>10?'(섬·외곽은 지도 자료가 빠졌을 수 있어요)':''),sex:c.sex_pct,viol:c.viol_pct,theft:c.theft_pct,fraud:c.fraud_pct,rob:c.rob_pct??c.viol_pct,asl:c.asl_pct??c.viol_pct,kill:c.kill_pct??c.viol_pct,cam,pro:.6*cam+.4*bp,bell:noB?'–':x.bell,camT:noC?'자료 미등록':x.cam.toLocaleString()+'대',camR:noC?'자료 미등록':!x.pop?'인구 자료 없음':(x.cam/x.pop*1e3).toFixed(1)+'대',ck:x.ck}}
 // 상황마다 전국 동네 점수 분포로 등급 나누기: A 상위 20%·B 25%·C 25%·D 20%·E 10% (혼자·밤 11시 기준)
 const CUT={};function cut(k){if(CUT[k])return CUT[k];const v=DD.filter(d=>d.pop>500).map(d=>SIT[k].f(dat(d))).sort((a,b)=>a-b),q=p=>v[Math.floor(p*(v.length-1))];const c=[q(.8),q(.55),q(.3),q(.1)];c.v=v;return CUT[k]=c}
 // ── 입력 단계: 위기 시뮬레이터처럼 한 번에 하나씩. 고르면 다음 단계로, 마지막을 고르면 결과 ──
@@ -238,20 +242,21 @@ function renderBar(id){const N=steps(),done=id==='rbar',at=done?N+1:STEP;
   (at>1?`<div class="picked">${Array.from({length:Math.min(at-1,N)},(_,i)=>`<button type="button" data-go="${i+1}">${esc(lab(i+1))}</button>`).join('<b>›</b>')}</div>`:'');
  $(id).querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goStep(+b.dataset.go))}
 const MSG=['','어떤 범죄가 걱정되는지 골라 주세요','사는 동네를 골라 주세요','누구와 함께인지 골라 주세요','언제 걷는지 골라 주세요'];
-let SEL={1:false,2:false,3:false,4:false};
+let SEL={1:false,2:false,3:false,4:true},PEND=false;
 function dock(){const res=!$('res').hidden,b1=$('dk1'),b2=$('dk2');
  if(res){b2.hidden=false;b2.textContent='다시';b1.classList.remove('wait');b1.textContent='친구에게 결과 보내기';b2.onclick=()=>goStep(1);b1.onclick=sendLink;return}
  const ok=SEL[sec(STEP)]||(sec(STEP)===2&&PD);b2.hidden=STEP===1;b2.textContent='이전';b2.onclick=()=>goStep(STEP-1);
- b1.classList.toggle('wait',!ok);b1.textContent=!ok?MSG[sec(STEP)]:STEP<steps()?'다음':'15초 진단 시작';b1.onclick=()=>{if(ok)next()}}
+ b1.classList.toggle('wait',!ok);b1.textContent=!ok?MSG[sec(STEP)]:STEP<steps()?'다음':'15초 진단 시작';b1.onclick=()=>{if(ok&&!PEND)next()}}
 function goStep(n){STEP=n;stopWalk&&stopWalk();$('res').hidden=true;$('inp').hidden=false;$('introBox').hidden=n>1;[1,2,4].forEach(i=>$('st'+i).hidden=i!==sec(n));renderBar('stepbar');dock();scrollTo(0,0)}
 function optRows(box,list,curI,onp){$(box).innerHTML=list.map(([v,l,d])=>`<button type="button" class="opt" data-v="${v}" aria-pressed="${v===curI}">${esc(l)}${d?`<span class="d">${esc(d)}</span>`:''}</button>`).join('');
- $(box).querySelectorAll('.opt').forEach(b=>b.onclick=()=>{$(box).querySelectorAll('.opt').forEach(z=>z.setAttribute('aria-pressed',z===b));SEL[sec(STEP)]=true;setTimeout(()=>onp(b.dataset.v),200)})}
+ $(box).querySelectorAll('.opt').forEach(b=>b.onclick=()=>{$(box).querySelectorAll('.opt').forEach(z=>z.setAttribute('aria-pressed',z===b));if(PEND)return;SEL[sec(STEP)]=true;PEND=true;setTimeout(()=>{PEND=false;onp(b.dataset.v)},200)})}
 function next(){STEP<steps()?goStep(STEP+1):finish()}
 function finish(){if(!PD)return goStep(2);try{gtag('event','night_result',{crime:ST.s,who:ST.w,time:ST.t})}catch(e){}show(PD)}
 function pickDong(x){if(!x)return;PD=x;next()}
 function initSteps(){optRows('crimes',Object.keys(SIT).map(k=>[k,SIT[k].n,CDESC[k]]),'',v=>{ST.s=v;next()});
  optRows('times',TIME.map((t,i)=>[String(i),t[0],'']),String(ST.t),v=>{ST.t=+v;next()});
- $('introChar').innerHTML=face('B');goStep(1)}
+ $('introChar').innerHTML=face('B');goStep(1);
+ const qp=new URLSearchParams(location.search),qd=DD.find(z=>z.code===qp.get('d'));if(qd&&SIT[qp.get('s')]){ST.s=qp.get('s');const qt=parseInt(qp.get('t'),10);ST.t=qt>=0&&qt<=2?qt:1;PD=qd;SEL={1:true,2:true,3:true,4:true};show(qd)}}
 function openApp(url){const ua=navigator.userAgent;
  if(/Android/i.test(ua)){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.coupang.mobile;S.browser_fallback_url='+encodeURIComponent(url)+';end';return true}
  if(INAPP&&/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);return true}
@@ -266,32 +271,33 @@ function renderTop(adj){const {x}=CX,S_=SIT[ST.s],C_=cut(ST.s),gr=v=>v>=C_[0]?'A
   <div class="tg2" style="margin-top:8px"><button data-t="sido" aria-pressed="${TOPS==='sido'}">${esc(x.sido)} 전체</button><button data-t="sgg" aria-pressed="${TOPS==='sgg'}">${esc(x.sgg)} 안에서</button></div>
   <ol class="tops">${top.map(li).join('')}</ol>
   ${me>=5?`<ol class="tops" style="margin-top:6px">${li(pool[me],me)}</ol>`:''}
-  <p class="note">${esc(area)} ${pool.length}곳 중 우리 동네는 ${me+1}번째예요. ${TOPS==='sgg'?'경찰 범죄 통계는 시·군·구 단위라, 같은 구 안에서는 주민 수에 비해 CCTV·비상벨이 많은 순서예요.':'범죄 통계(시·군·구)와 동네별 CCTV·비상벨 수를 함께 본 순서예요.'} 누르면 그 동네 결과를 볼 수 있어요.</p>`;
+  <p class="note">${me>=0?`${esc(area)} ${pool.length}곳 중 우리 동네는 ${me+1}번째예요. `:''}${TOPS==='sgg'?'경찰 범죄 통계는 시·군·구 단위라, 같은 구 안에서는 동네별 CCTV·비상벨·경찰관서 거리로 순서가 갈려요.':'범죄 통계(시·군·구)와 동네별 CCTV·비상벨·경찰관서 거리를 함께 본 순서예요.'} 누르면 그 동네 결과를 볼 수 있어요.</p>`;
  $('top').querySelectorAll('.tg2 button').forEach(b=>b.onclick=()=>{TOPS=b.dataset.t;renderTop(adj)});
- $('top').querySelectorAll('.tops button').forEach(b=>b.onclick=()=>{const d=DD.find(z=>z.code===b.dataset.c);if(d&&d.code!==x.code){show(d);try{gtag('event','top5_click',{from:x.code,to:d.code})}catch(e){}}})}
+ $('top').querySelectorAll('.tops button').forEach(b=>b.onclick=()=>{const d=DD.find(z=>z.code===b.dataset.c);if(d&&d.code!==x.code){PD=d;show(d);try{gtag('event','top5_click',{from:x.code,to:d.code})}catch(e){}}})}
 function renderSit(){const {x}=CX,S_=SIT[ST.s],d=dat(x);
- let sc=S_.f(d)+(S_.ti?TIME[ST.t][1]:0)+(ST.s==='fraud'?(ST.w===2?-10:0):WHO[ST.w][1]);sc=Math.max(1,Math.min(99,Math.round(sc)));
- const C_=cut(ST.s),raw=S_.f(d)+(S_.ti?TIME[ST.t][1]:0)+(ST.s==='fraud'?(ST.w===2?-10:0):WHO[ST.w][1]),g=raw>=C_[0]?'A':raw>=C_[1]?'B':raw>=C_[2]?'C':raw>=C_[3]?'D':'E',cond=`${S_.n}${S_.ti?' · '+TIME[ST.t][0]:''}`;
- const rk=Math.max(1,Math.min(100,Math.round(100*C_.v.filter(q=>q>raw).length/C_.v.length)+1));renderTop(raw-S_.f(d));
- const mp=d[ST.s]??d.viol,lead=`${S_.n} 주의는 ${LV(mp)}, 동네를 지켜 주는 CCTV·비상벨은 ${d.pro>=60?'많은':d.pro>=35?'보통인':'적은'} 편이에요.`;
- const sh=S_.shop.map(k=>SHOP[k]),main=sh[0];
- $('sit').innerHTML=`<h2>지금 할 일 ${Math.min(3,S_.tip.length)}가지</h2><ol class="todo">${S_.tip.slice(0,3).map(t=>{const[h,b]=t.split('|');return`<li><div><b>${esc(h)}</b>${b?`<span>${esc(b)}</span>`:''}</div></li>`}).join('')}</ol>
+ const C_=cut(ST.s),raw=S_.f(d)+(S_.ti?TIME[ST.t][1]:0),g=raw>=C_[0]?'A':raw>=C_[1]?'B':raw>=C_[2]?'C':raw>=C_[3]?'D':'E',cond=`${S_.n}${S_.ti?' · '+TIME[ST.t][0]:''}`;
+ const base=S_.f(d),rk=Math.max(1,Math.min(100,Math.round(100*C_.v.filter(q=>q>base).length/C_.v.length)+1));renderTop(raw-S_.f(d));
+ const mp=d[ST.s]??d.viol,pp=d.p[ST.s],lead=`${x.sgg} ${S_.n} 주의는 ${LV(mp)}, ${x.dong}의 ${{sex:'CCTV·비상벨은',rob:'CCTV·경찰관서 거리는',asl:'경찰관서 거리·CCTV는',kill:'경찰관서 거리·CCTV는',theft:'방범 CCTV는'}[ST.s]} ${pp>=60?'좋은':pp>=35?'보통인':'아쉬운'} 편이에요.`;
+ const TT={0:'저녁 8시는 아직 오가는 사람이 많은 시간이라 한 단계 좋게 봤어요.',1:'',2:'새벽 2시는 오가는 사람이 거의 없어 한 단계 나쁘게 봤어요.'},tl=S_.ti?TT[ST.t]:'';
+ const TIPS=S_.tip.slice(0,3);if(ST.s==='asl'&&ST.t===0)TIPS[1]='술자리는 일찍 끝내고 큰길로|늦어질수록 술 취한 사람과 시비가 붙기 쉬워요.';if(ST.s==='sex'&&ST.t===2)TIPS[0]='새벽엔 걷기보다 택시·지인과 함께|혼자 걸어야 하면 밝은 큰길로, 이어폰은 빼요.';
+ const sh=S_.shop.map(k=>SHOP[k]),main=sh[0],TH=ST.s==='theft';
+ $('sit').innerHTML=`${tl?`<p class="lead" style="margin-bottom:14px">${tl}</p>`:''}<h2>지금 할 일 ${TIPS.length}가지</h2><ol class="todo">${TIPS.map(t=>{const[h,b]=t.split('|');return`<li><div><b>${esc(h)}</b>${b?`<span>${esc(b)}</span>`:''}</div></li>`}).join('')}</ol>
   ${S_.links.map(([u,t])=>`<a class="ext" href="${u}" target="_blank" rel="noopener">${esc(t)}</a><p class="note">성범죄자 정보는 법으로 공식 사이트에서만 볼 수 있어요(본인 인증 후 확인).</p>`).join('')}
-  ${main?`<div class="blk" id="pk" style="margin-top:30px"><h2>밤길 가방에 하나만 넣는다면</h2><div class="pk"><small class="pkk">${esc(S_.n)} 대비 1순위</small><b>${main[0]}</b><p>${main[2]}</p>
+  ${main?`<div class="blk" id="pk" style="margin-top:30px"><h2>${TH?'집에 하나만 단다면':'밤길 가방에 하나만 넣는다면'}</h2><p class="note" style="margin:-4px 0 10px">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div class="pk"><small class="pkk">${esc(S_.n)} 대비 1순위</small><b>${main[0]}</b><p>${main[2]}</p>
    <a class="buy" href="${L_(main[1])}" target="_blank" rel="sponsored noopener">쿠팡 앱에서 ${main[0]} 보기 ›</a><p class="appn">누르면 쿠팡 앱이 열려요 · 앱이 없으면 쿠팡 웹으로</p></div>
    ${sh.length>1?`<h3 class="alsoh">같이 챙기면 좋은 것</h3><ul class="alts">${sh.slice(1).map(z=>`<li><a class="buy2" href="${L_(z[1])}" target="_blank" rel="sponsored noopener"><span><b>${z[0]}</b><small>${z[2]}</small></span><i>쿠팡 ›</i></a></li>`).join('')}</ul>`:''}
-   <p class="note">이 글은 쿠팡 파트너스 활동으로 일정액의 수수료를 받아요. 가스 분사기·전기충격기는 소지 허가가 필요할 수 있어 추천하지 않아요.</p></div>`:''}`;
+   <p class="note">가스 분사기·전기충격기는 소지 허가가 필요할 수 있어 추천하지 않아요.</p></div>`:''}`;
  $('sit').querySelectorAll('a.buy,a.buy2').forEach(a=>a.onclick=e=>{try{gtag('event','coupang_click',{from:'night_'+ST.s})}catch(_){}if(openApp(a.href))e.preventDefault()});
- CARD={g,cond,place:x.sgg+' '+x.dong,lead,why:S_.why(d),tip:S_.tip[0].split('|')[0],cam:d.camT,bell:d.bell,rank:`전국 동네 100곳 중 안전한 순서로 ${rk}번째`,rk};$('cardv').hidden=true;
+ CARD={g,cond,place:x.sgg+' '+x.dong,lead,why:S_.why(d),tip:TIPS[0].split('|')[0],cam:d.camT,bell:d.bell,pol:d.polT.replace(/\(.*$/,''),usePol:['asl','kill','rob'].includes(ST.s),basis:`범죄 통계 ${x.ck} · CCTV·경찰 ${x.dong}`,rank:`전국 동네 100곳 중 안전한 순서로 ${rk}번째 (밤 11시 기준)`,rk};$('cardv').hidden=true;
  const me=CARD;makeCard().then(b=>{if(CARD!==me||!b)return;const im=$('cardImg');if(!im)return;im.src=URL.createObjectURL(b);im.alt=`${me.place} ${me.cond} ${me.g}등급. ${me.lead}`})}
 // ── 결과 카드(1080×1920): 위기 시뮬레이터와 같은 톤, 인스타 스토리용 ──
 let CARD=null;const SITE=location.origin+location.pathname;
-function wrap(x,t,maxW){const out=[];let line='';for(const ch of t){if(x.measureText(line+ch).width>maxW&&line){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out}
+function wrap(x,t,maxW){const out=[];let line='';for(const ch of t){if(x.measureText(line+ch).width>maxW&&line&&!'.,·)」'.includes(ch)){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out}
 async function makeCard(){const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),C=CARD,F='"Noto Sans KR",sans-serif',D='"Black Han Sans",'+F;
  try{await document.fonts.load('80px "Black Han Sans"',C.place+C.g+'우리 동네 밤길은 몇 등급?')}catch{}
  x.fillStyle='#111110';x.fillRect(0,0,W,H);x.fillStyle='#ff6a3d';x.fillRect(0,0,W,14);
  x.fillStyle='#ff6a3d';x.font='700 40px '+F;x.fillText('우리 동네 밤길 지도',80,150);x.fillStyle='#a8a29c';x.font='400 34px '+F;x.textAlign='right';x.fillText('재미로 보는 참고용',W-80,150);x.textAlign='left';
- x.fillStyle='#f3f1ee';x.font='400 104px '+D;x.fillText(C.place,80,290);x.fillStyle='#c9c1ba';x.font='700 40px '+F;x.fillText(C.cond,80,360);
+ x.fillStyle='#f3f1ee';let fs=104;x.font='400 '+fs+'px '+D;while(fs>48&&x.measureText(C.place).width>W-160){fs-=4;x.font='400 '+fs+'px '+D}x.fillText(C.place,80,290);x.fillStyle='#c9c1ba';x.font='700 40px '+F;x.fillText(C.cond,80,360);
  x.fillStyle='#ff6a3d';x.font='400 420px '+D;x.fillText(C.g,70,820);
  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(face(C.g));await img.decode().catch(()=>{});x.save();x.beginPath();x.arc(780,620,230,0,Math.PI*2);x.clip();x.drawImage(img,550,390,460,460);x.restore();
  x.fillStyle='#c9c1ba';x.font='700 38px '+F;x.fillText(C.rank,80,915);
@@ -299,16 +305,16 @@ async function makeCard(){const W=1080,H=1920,cv=document.createElement('canvas'
  x.fillStyle='#f3f1ee';x.font='400 60px '+D;x.fillText('왜 '+C.g+'등급?',80,1110);
  x.fillStyle='#ff6a3d';x.fillRect(80,1140,8,0);let y=1180;x.font='700 42px '+F;x.fillStyle='#f3f1ee';const ll=wrap(x,C.lead,W-200);x.fillStyle='#ff6a3d';x.fillRect(80,1142,8,ll.length*60);x.fillStyle='#f3f1ee';for(const l of ll){x.fillText(l,110,y);y+=60}
  y+=24;x.font='400 38px '+F;x.fillStyle='#c9c1ba';for(const w of C.why.slice(0,2)){for(const l of wrap(x,'· '+w,W-160)){x.fillText(l,80,y);y+=54}}
- const box=(bx,lab,val)=>{x.fillStyle='#1b1a18';x.fillRect(bx,1560,440,170);x.fillStyle='#a8a29c';x.font='400 34px '+F;x.fillText(lab,bx+30,1615);x.fillStyle='#f3f1ee';x.font='900 60px '+F;x.fillText(val,bx+30,1695)};
- box(80,'방범 CCTV',String(C.cam));box(560,'안심 비상벨',String(C.bell)+(C.bell==='–'?'':'개'));
- x.fillStyle='#f3f1ee';x.font='400 54px '+D;x.fillText('우리 동네 밤길은 몇 등급?',80,1820);x.fillStyle='#6b6560';x.font='400 30px '+F;x.fillText('ifkr.now · 경찰청·행정안전부 공개 자료로 계산',80,1878);
+ const box=(bx,lab,val)=>{x.fillStyle='#1b1a18';x.fillRect(bx,1525,440,170);x.fillStyle='#a8a29c';x.font='400 34px '+F;x.fillText(lab,bx+30,1580);x.fillStyle='#f3f1ee';x.font='900 60px '+F;x.fillText(val,bx+30,1660)};
+ box(80,'방범 CCTV',String(C.cam));C.usePol?box(560,'가까운 지구대·파출소',C.pol):box(560,'안심 비상벨',String(C.bell)+(C.bell==='–'?'':'개'));x.fillStyle='#6b6560';x.font='400 28px '+F;x.fillText(C.basis,80,1740);
+ x.fillStyle='#f3f1ee';x.font='400 54px '+D;x.fillText('우리 동네 밤길은 몇 등급?',80,1820);x.fillStyle='#6b6560';x.font='400 30px '+F;x.fillText('ifkr.now · 경찰청·행정안전부·OpenStreetMap 자료로 계산',80,1878);
  return await new Promise(r=>cv.toBlob(r,'image/png'))}
 async function saveCard(){if(!CARD)return;const b=await makeCard(),u=URL.createObjectURL(b),name='밤길_'+CARD.place.replace(/\s+/g,'_')+'_'+CARD.g+'.png';
  try{const f=new File([b],name,{type:'image/png'});if(!INAPP&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
  $('cardv').innerHTML=`<p class="lead" style="margin-top:10px">${INAPP?'위 카드를 길게 눌러 사진에 저장하세요.':'위 카드를 길게 누르거나 오른쪽 클릭해서 저장하세요.'}</p>`;$('cardv').hidden=false;$('cardImg').scrollIntoView({behavior:'smooth',block:'center'});try{gtag('event','card_save',{crime:ST.s})}catch(e){}}
-async function sendLink(){if(!CARD)return;const t=`우리 동네 「${CARD.cond.split(' · ')[0]}」 안전 등급은 ${CARD.g}래. 너희 동네는?`,u=SITE;try{gtag('event','share_link',{crime:ST.s})}catch(e){}
+async function sendLink(){if(!CARD)return;const t=`우리 동네 「${CARD.cond.split(' · ')[0]}」 안전 등급은 ${CARD.g}래. 너희 동네는?`,u=SITE+'?'+new URLSearchParams({d:cur.code,s:ST.s,t:ST.t});try{gtag('event','share_link',{crime:ST.s})}catch(e){}
  try{if(navigator.share){await navigator.share({title:'우리 동네 밤길 지도',text:t,url:u});return}}catch(e){if(e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(t+' '+u);$('dk1').textContent='링크를 복사했어요'}catch{$('dk1').textContent='주소: '+u}}
+ try{await navigator.clipboard.writeText(t+' '+u);$('dk1').textContent='링크를 복사했어요';setTimeout(()=>{if(!$('res').hidden)$('dk1').textContent='친구에게 결과 보내기'},2500)}catch{$('dk1').textContent='주소: '+u}}
 // ── 밤에 이 길 걸어 보기: 밝은 길을 따라 점이 걸어가며 CCTV·비상벨을 켜고, CCTV 없는 구간을 알려 줌 ──
 let WK=null;
 function stopWalk(){if(!WK)return;cancelAnimationFrame(WK.raf);WK.g&&map.removeLayer(WK.g);[lay.c,lay.e].forEach(l=>l&&!map.hasLayer(l)&&l.addTo(map));$('lmap').classList.remove('night');WK=null}
@@ -341,24 +347,22 @@ function walk(){stopWalk();const {P,S,tot,C,B,lit,runs}=RS.sw||sampleRoute(RS.sf
   const run=runs.find(u=>si>=u[0]&&si<=u[1]),left=Math.max(0,tot-d);
   ws.classList.toggle('warn',!!run);
   ws.innerHTML=run?`<b>CCTV가 없는 길이에요</b><br>이 구간 ${fmt(run[2])} · 밝은 큰길 쪽으로 걷고, 휴대폰은 바로 꺼낼 수 있게 들어요.`
-   :`<b>지나간 CCTV ${ci}대 · 비상벨 ${bi}개</b><br>${lastBell&&bi?'방금 지난 비상벨: '+esc(lastBell)+' · ':''}남은 거리 ${fmt(left)}`;
+   :`<b>지나간 CCTV 지점 ${ci}곳 · 비상벨 ${bi}개</b><br>${lastBell&&bi?'방금 지난 비상벨: '+esc(lastBell)+' · ':''}남은 거리 ${fmt(left)}`;
   if(k<1){WK.raf=requestAnimationFrame(step);return}
   const lr=runs.reduce((a,u)=>u[2]>a[2]?u:a,[0,0,0]),dk=runs.reduce((a,u)=>a+u[2],0);
   ws.classList.remove('warn');
-  ws.innerHTML=`<b>도착했어요.</b><br>${fmt(tot)}를 걸으며 CCTV ${C.length}대, 비상벨 ${B.length}개를 지났어요.<br>${runs.length?`CCTV 없는 구간은 ${runs.length}곳(모두 ${fmt(dk)})이에요. 가장 긴 곳은 ${fmt(lr[2])}이에요. 지도의 빨간 선을 기억해 두세요.`:'CCTV가 끊기는 긴 구간이 없었어요.'}`;
+  ws.innerHTML=`<b>도착했어요.</b><br>${fmt(tot)}를 걸으며 CCTV 지점 ${C.length}곳, 비상벨 ${B.length}개를 지났어요.<br>${runs.length?`CCTV 없는 구간은 ${runs.length}곳(모두 ${fmt(dk)})이에요. 가장 긴 곳은 ${fmt(lr[2])}이에요. 지도의 빨간 선을 기억해 두세요.`:'CCTV가 끊기는 긴 구간이 없었어요.'}`;
   try{gtag('event','night_walk',{cam:C.length,dark:runs.length})}catch(e){}};
  WK.raf=requestAnimationFrame(step)}
 const km=(a,b,c,d)=>Math.hypot((b-d)*88400,(a-c)*111000);
-function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];PLX=[];const c=CR[x.ck],sg=SG[x.sido+'|'+x.sgg],noC=sg.site===0,noB=sg.bell===0;
+function show(x){stopWalk();cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];PLX=[];const c=CR[x.ck],sg=SG[x.sido+'|'+x.sgg],noC=sg.site===0,noB=sg.bell===0;
  const prot=noC||!x.pop?null:camPct(x.cam/x.pop*1e3);
- const risk=.35*c.sex_pct+.25*c.viol_pct+.25*c.theft_pct+.15*c.fraud_pct,score=Math.round(.65*(100-risk)+.35*(prot??50));
- const g=score>=67?'A':score>=51?'B':score>=36?'C':score>=22?'D':'E';
- const rows=Object.keys(CK).map(k=>{const p=c[k+'_pct'];return `<div class="row"><span>${CK[k]}</span><span class="bar"><i class="${p>=70?'hi':''}" style="width:${Math.max(3,p)}%"></i></span><span class="lv">${LV(p)}</span></div>`}).join('');
- const rc=recs({sex:c.sex_pct,viol:c.viol_pct,theft:c.theft_pct},prot),canRoute=true;
+ const rows=Object.keys(CK).map(k=>{const p=c[k+'_pct'];return `<div class="row"><span>${CK[k]}</span><span class="bar"><i class="${p>=70?'hi':''}" style="width:${Math.max(3,p)}%"></i></span><span class="lv">${LV(p)}<small>${(c.n[k]||0).toLocaleString()}건 · 평균의 ${c[k+'_x']??'–'}배</small></span></div>`}).join('');
+ const canRoute=true;
  $('res').innerHTML=`<div class="stepbar" id="rbar"></div>
  <div class="story"><img id="cardImg" alt=""></div>
  <div style="margin-top:12px"><button class="sendc" id="bsave" type="button">카드 저장 · 인스타 스토리 올리기</button><div class="cardv" id="cardv" hidden></div></div>
- <a class="pkjump" href="#pk">이 동네 밤길 준비물 보기 ↓</a>
+ <a class="pkjump" href="#pk">이 동네에 맞는 준비물 보기 ↓</a>
  <section class="blk" id="sit"></section>
  <section class="blk"><h2>${esc(x.dong)} 밝은 길 지도</h2>
   <p class="hint" id="rh">길 자료를 불러오는 중이에요…</p>
@@ -367,7 +371,7 @@ function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];PLX=[];c
    <div class="f"><label for="ob">도착</label><input id="ob" autocomplete="off" placeholder="예: 우리 집 근처 아파트·가게 이름"><div class="sug" id="sb"></div></div>
    <button class="go" id="gobtn" type="button">밝은 길 찾기</button>
    <p class="note" style="margin:0">이름을 쓰거나 지도 빈 곳을 눌러 출발·도착을 정해요. 파란 점(CCTV)·주황 점(비상벨)을 누르면 주소가 나와요.</p>
-   <p class="note" style="margin:0">입력한 출발·도착은 저장하지 않아요. 장소 이름 검색만 지도 서비스(OpenStreetMap)에 보내 위치를 찾아요.</p></div>
+   <p class="note" style="margin:0">입력한 출발·도착은 저장하지 않아요. 목록에 없는 이름은 「밝은 길 찾기」를 누를 때 OpenStreetMap 검색에 보내 위치를 찾아요.</p></div>
   <div id="lmap" style="margin-top:10px"></div>
   <div class="leg"><span><i style="background:var(--cam)"></i>방범 CCTV</span><span><i style="background:var(--bell)"></i>안심 비상벨</span><span><i style="background:#1e3a8a;border-radius:3px"></i>경찰서·지구대·파출소</span>${canRoute?'<span><i style="background:#16a34a"></i>밝은 길</span><span><i style="background:#64748b"></i>가장 빠른 길</span>':''}</div>
   <div class="pnear" id="pnear" hidden></div>
@@ -375,7 +379,9 @@ function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];PLX=[];c
   </section>
  <section class="blk" id="top"></section>
  <details class="more"><summary>숫자로 자세히 보기</summary><div class="in">
-  <div><h3>범죄 주의 · ${esc(x.ck)} 기준</h3>${rows}<p class="note">전국 230개 시·군·구 중 인구 대비 순위예요. 「높음」은 상위 30% 안이라는 뜻이에요.</p></div>
+  <div><h3>범죄 주의 · ${esc(x.ck)} 기준</h3>${rows}<p class="note">숫자는 ${esc(x.ck)}에서 2025년 한 해 경찰에 접수된 건수예요. 주민 수 대비로 전국 평균과 비교했어요. 「높음」은 전국 평균의 약 1.5배 이상, 「매우 높음」은 약 2.3배 이상이에요. 건수가 적은 범죄는 한두 건으로 크게 흔들리지 않게 전국 평균 쪽으로 보정했어요. 상가·유흥가가 많은 곳은 사는 사람보다 오가는 사람이 많아 높게 나올 수 있어요.</p>
+   ${/^인천 (제물포|영종|서해|검단)구$/.test(x.ck)?'<p class="note">인천 '+esc(x.ck.split(' ')[1])+'는 2026년에 새로 생긴 구라, 2025년 통계는 옛 '+(/제물포|영종/.test(x.ck)?'중구·동구':'서구')+'를 합친 숫자예요.</p>':''}<p class="note">시간대별 동네 범죄 통계는 공개되지 않아, 저녁 8시는 한 단계 좋게·새벽 2시는 한 단계 나쁘게 일괄 보정했어요.</p>
+   <a class="ext" href="https://www.safemap.go.kr/" target="_blank" rel="noopener">생활안전지도에서 동네 범죄 위험 더 보기 (정부 공식)</a></div>
   <div><h3>지켜 주는 것 · ${esc(x.dong)}</h3><div class="kv">
    <div><b>${noC?'–':x.cam.toLocaleString()}</b><span>${noC?'CCTV 자료 미등록':'방범 CCTV 대수'}</span></div>
    <div><b>${prot===null?'–':(x.cam/x.pop*1e3).toFixed(1)+'대'}</b><span>${prot===null?'비교 불가':`주민 1천 명당 CCTV (전국 가운데값 13.8)`}</span></div>
@@ -385,7 +391,7 @@ function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];PLX=[];c
  </div></details>
 `;
  $('res').hidden=false;$('inp').hidden=true;CX={x,c,prot,noC,noB};renderBar('rbar');renderSit();dock();
- $('bsave').onclick=saveCard;
+ $('bsave').onclick=saveCard;$('gobtn').onclick=()=>{if(!RD_LOADING&&!RD)loadRoute(cur);else $('rh').textContent='길 자료를 불러오는 중이에요. 잠깐 뒤 다시 눌러 주세요.'};
  scrollTo(0,0);initMap();setMode('route')}
 // 경찰서·지구대·파출소·치안센터(오픈스트리트맵). 치안센터는 밤에 비는 곳이 많아 「가장 가까운 곳」에서는 뺌
 const POL={},PK={경찰서:'24시간',지구대:'24시간',파출소:'24시간',치안센터:'낮에만 여는 곳이 많아요',경찰:''};
@@ -415,13 +421,13 @@ function setMode(m){mode=m;$('res').querySelectorAll('.tg button').forEach(b=>b.
  if(m==='route'){$('rh').innerHTML='<b>어디서 어디까지</b> 걸어가세요?';$('od').hidden=false;if(!RD&&!RD_LOADING)loadRoute(cur)}
  else{$('rh').textContent='파란 점(CCTV)이나 주황 점(비상벨)을 누르면 주소가 나와요.';$('od').hidden=true}}
 // 길 자료: 미리 만든 파일(r/<동코드>.json)이 있으면 그걸, 없으면 오픈스트리트맵(Overpass)에서 그 자리에서 받아 만듦
-let RD_LOADING=false;const OVP=['https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+let RD_LOADING=false;const OVP=['https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'];
 const HWC={primary:0,primary_link:0,secondary:0,secondary_link:0,tertiary:1,tertiary_link:1,residential:2,unclassified:2,living_street:2,pedestrian:2,service:3,footway:3,corridor:3,path:4,track:4,steps:4};
 async function ovp(q){for(const u of OVP){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(r.ok){const j=await r.json();if(j&&j.elements)return j}}catch(e){}}throw new Error('ovp')}
 async function loadRoute(x){RD_LOADING=true;const code=x.code;
- try{$('rh').textContent='길 자료를 불러오는 중이에요…';const j=await fetch('g/'+x.sggcode+'.json').then(r=>{if(!r.ok)throw 0;return r.json()});RD=fromG(j,x)}
+ try{$('rh').textContent='길 자료를 불러오는 중이에요…';const j=await fetch('g/'+x.sggcode+'.json').then(r=>{if(!r.ok)throw 0;return r.json()});if(cur.code!==code){RD_LOADING=false;return}RD=fromG(j,x)}
  catch{ $('rh').textContent='이 동네 길 자료를 지도 서버에서 받는 중이에요. 시험판이라 30초~1분 걸릴 수 있어요…';
-  try{RD=await buildRoute(x)}catch(e){RD=null;RD_LOADING=false;$('rh').textContent='길 자료를 받지 못했어요. 잠깐 뒤 다시 「밝은 길 찾기」를 눌러 주세요.';return}}
+  try{const r=await buildRoute(x);if(cur.code!==code){RD_LOADING=false;return}RD=r}catch(e){if(cur.code!==code)return;RD=null;RD_LOADING=false;$('rh').textContent='길 자료를 받지 못했어요. 잠깐 뒤 다시 「밝은 길 찾기」를 눌러 주세요.';return}}
  if(cur.code!==code){RD_LOADING=false;return}
  RD.adj=RD.n.map(()=>[]);RD.e.forEach((e,i)=>{RD.adj[e[0]].push(i);RD.adj[e[1]].push(i)});comp();RD_LOADING=false;odInit();
  $('rh').innerHTML='<b>어디서 어디까지</b> 걸어가세요?'}
@@ -458,11 +464,11 @@ function nearest(lat,lon){let b=0,bd=1e18;RD.n.forEach(([a,o],i)=>{if(!RD.main(i
 let PL=[],PT_={};
 // 출발·도착: 지도 누르기 또는 이름 검색. 둘 다 정해지면 길 계산
 function inBox(lat,lon){const b=RD&&RD.bb;return !b||(lat>=b[0]&&lat<=b[2]&&lon>=b[1]&&lon<=b[3])}
-function setPt(w,lat,lon,label){if(!RD||!RD.main)return;if(!inBox(lat,lon)){$('rh').textContent='시험판이라 이 동네 주변(약 600m)까지만 길을 찾을 수 있어요.';return}
+function setPt(w,lat,lon,label){if(!RD||!RD.main)return;stopWalk();if(!inBox(lat,lon)){$('rh').textContent='이 시·군·구 안에서만 길을 찾을 수 있어요.';return}
  const n=nearest(lat,lon),k='m'+w;['lf','ls'].forEach(x=>RS[x]&&map.removeLayer(RS[x]));$('rr').innerHTML='';RS[k]&&map.removeLayer(RS[k]);RS[w]=n;
  RS[k]=L.circleMarker(RD.n[n],{radius:9,color:'#111',weight:2,fillColor:w==='a'?'#16a34a':'#dc2626',fillOpacity:1}).addTo(map).bindTooltip(w==='a'?'출발':'도착',{permanent:true,direction:'top'});
  $(w==='a'?'oa':'ob').value=label||'지도에서 고른 곳';RS['l'+w]=$(w==='a'?'oa':'ob').value;
- if(RS.a!=null&&RS.b!=null){$('rh').textContent='두 길을 비교해 보세요.';solve()}else{$('rh').innerHTML=RS.a==null?'<b>출발</b>할 곳을 정해 주세요.':'이제 <b>도착</b>할 곳을 정해 주세요.';map.panTo(RD.n[n])}}
+ if(RS.a!=null&&RS.b!=null){$('rh').textContent='두 길을 비교해 보세요.';solve()}else{$('rh').innerHTML=RS.a==null?'<b>출발</b>할 곳을 정해 주세요.':'이제 <b>도착</b>할 곳을 정해 주세요.';map.panTo(RD.n[n],{animate:false})}}
 const norm=t=>t.replace(/\s+/g,'').toLowerCase();
 function odInit(){$('gobtn').onclick=()=>{if(!RD||!RD.main){$('rh').textContent='길 자료를 불러오는 중이에요. 잠깐 뒤 다시 눌러 주세요.';return}resolve()};[['oa','sa','a'],['ob','sb','b']].forEach(([i,sg,w])=>{let tm;const inp=$(i),box=$(sg);
  const pick=x=>{box.style.display='none';setPt(w,x[2],x[3],x[0])};
@@ -470,13 +476,15 @@ function odInit(){$('gobtn').onclick=()=>{if(!RD||!RD.main){$('rh').textContent=
   box.querySelectorAll('button').forEach(b=>b.onpointerdown=e=>{e.preventDefault();pick(list[b.dataset.k])})};
  inp.oninput=()=>{const q=norm(inp.value);clearTimeout(tm);if(q.length<2){box.style.display='none';return}
   const RK={'역':0,'학교':1,'아파트':2,'공원':3,'시설':4,'병원':4,'건물':5,'가게':6,'명소':6,'사무실':7,'지역':7,'장소':8,'정류장':9,'주소':10},sn=new Set();
-  const loc=PL.concat(PLX).filter(x=>norm(x[0]).includes(q)).sort((a,b)=>(norm(b[0])===q)-(norm(a[0])===q)||(RK[a[1]]??8)-(RK[b[1]]??8)||a[0].length-b[0].length).filter(x=>!sn.has(x[0])&&sn.add(x[0])).slice(0,8);render(loc);
-  if(loc.length<3)tm=setTimeout(()=>{const b=RD.bb;fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:inp.value,format:'jsonv2',countrycodes:'kr',limit:5,'accept-language':'ko',viewbox:`${b[1]},${b[2]},${b[3]},${b[0]}`,bounded:1}))
-   .then(r=>r.json()).then(j=>{const all=loc.concat(j.map(x=>[x.name||x.display_name.split(',')[0],'검색',+x.lat,+x.lon])).slice(0,8);if(all.length)render(all);else{box.innerHTML='<p class="note" style="padding:10px 12px;margin:0">이 근처에서 못 찾았어요. 다른 이름으로 써 보거나 지도에서 직접 눌러 주세요.</p>';box.style.display='block'}}).catch(()=>{})},700)};
+  const loc=cands(q,w).filter(x=>!sn.has(x[0])&&sn.add(x[0])).slice(0,8);render(loc);
+  if(!loc.length){box.innerHTML='<p class="note" style="padding:10px 12px;margin:0">목록에 없어요. 「밝은 길 찾기」를 누르면 지도에서 찾아보고, 아니면 지도를 직접 눌러 주세요.</p>';box.style.display='block'}};
  inp.onblur=()=>setTimeout(()=>box.style.display='none',400);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();resolve(w)}}})}
 // 「길 찾기」 버튼·엔터: 후보를 안 골랐으면 쓴 글자와 가장 맞는 장소로
-function best(t){const q=norm(t);if(q.length<2)return null;const RK={'역':0,'학교':1,'아파트':2,'공원':3,'시설':4,'병원':4,'건물':5,'가게':6,'명소':6,'사무실':7,'지역':7,'장소':8,'정류장':9,'주소':10};return PL.concat(PLX).filter(x=>norm(x[0]).includes(q)).sort((a,b)=>(norm(b[0])===q)-(norm(a[0])===q)||(RK[a[1]]??8)-(RK[b[1]]??8)||a[0].length-b[0].length)[0]||null}
-async function resolve(only){for(const w of only?[only]:['a','b']){if(RS[w]!=null&&RS['l'+w]===$(w==='a'?'oa':'ob').value)continue;const t=$(w==='a'?'oa':'ob').value;let x=best(t);if(!x&&t.trim().length>1){const b=RD.bb;try{const j=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:t,format:'jsonv2',countrycodes:'kr',limit:1,'accept-language':'ko',viewbox:`${b[1]},${b[2]},${b[3]},${b[0]}`,bounded:1})).then(r=>r.json());if(j[0])x=[j[0].name||t,'검색',+j[0].lat,+j[0].lon]}catch{}}if(!x){if(t.trim())$('rh').textContent=`「${t}」을(를) 이 근처에서 못 찾았어요. 다른 이름으로 쓰거나 지도에서 눌러 주세요.`;continue}setPt(w,x[2],x[3],x[0])}}
+// 이름이 맞는 장소 중 범위 안, 정확히 같은 이름 → 가까운 곳(상대 지점이 있으면 그쪽, 없으면 동네 가운데) 순
+function cands(q,w){const o=w&&RS[w==='a'?'b':'a']!=null?RD.n[RS[w==='a'?'b':'a']]:[cur.lat,cur.lon],RK={'역':0,'학교':1,'아파트':2,'공원':3,'시설':4,'병원':4,'건물':5,'가게':6,'명소':6,'사무실':7,'지역':7,'장소':8,'정류장':9,'주소':10};
+ return PL.concat(PLX).filter(x=>norm(x[0]).includes(q)&&inBox(x[2],x[3])).map(x=>[x,km(x[2],x[3],o[0],o[1])]).sort((a,b)=>(norm(b[0][0])===q)-(norm(a[0][0])===q)||Math.floor(a[1]/500)-Math.floor(b[1]/500)||(RK[a[0][1]]??8)-(RK[b[0][1]]??8)||a[1]-b[1]).map(z=>z[0])}
+function best(t,w){const q=norm(t);return q.length<2?null:cands(q,w)[0]||null}
+async function resolve(only){for(const w of only?[only]:['a','b']){if(RS[w]!=null&&RS['l'+w]===$(w==='a'?'oa':'ob').value)continue;const t=$(w==='a'?'oa':'ob').value;let x=best(t,w);if(!x&&t.trim().length>1){const b=RD.bb;try{const j=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:t,format:'jsonv2',countrycodes:'kr',limit:1,'accept-language':'ko',viewbox:`${b[1]},${b[2]},${b[3]},${b[0]}`,bounded:1})).then(r=>r.json());if(j[0])x=[j[0].name||t,'검색',+j[0].lat,+j[0].lon]}catch{}}if(!x){if(t.trim())$('rh').textContent=`「${t}」을(를) 이 근처에서 못 찾았어요. 다른 이름으로 쓰거나 지도에서 눌러 주세요.`;continue}setPt(w,x[2],x[3],x[0])}}
 function clearRoute(){stopWalk();['ma','mb','lf','ls'].forEach(k=>RS[k]&&map.removeLayer(RS[k]));$('rr').innerHTML=''}
 function dij(w){const N=RD.n.length,dist=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),pe=new Int32Array(N).fill(-1),H=[[0,RS.a]];dist[RS.a]=0;
  const push=v=>{H.push(v);let i=H.length-1;while(i){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
@@ -489,12 +497,12 @@ const fmt=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km';
 function solve(){stopWalk();const f=dij(e=>e[2]),sf=dij(e=>e[2]*(e[3]?1:2.2)*PEN[e[5]]/(1+.15*Math.min(e[4],2)));
  if(!f||!sf){$('rr').innerHTML='<p class="empty">두 곳을 잇는 길을 찾지 못했어요. 조금 다른 곳을 눌러 보세요.</p>';return}
  const ll=r=>r.path.map(i=>RD.n[i]);RS.lf=L.polyline(ll(f),{color:'#64748b',weight:5,dashArray:'8 8',opacity:.9}).addTo(map);RS.ls=L.polyline(ll(sf),{color:'#16a34a',weight:7,opacity:.9}).addTo(map);
- map.invalidateSize();map.fitBounds(RS.ls.getBounds().extend(RS.lf.getBounds()),{padding:[30,30]});
- const A=stat(f),B=stat(sf),bn=B.bell.slice(0,4).map(q=>esc(q[4]||q[3])).join(', ');
- $('rr').innerHTML=`<div class="rt"><div><b>가장 빠른 길</b><span class="big">${fmt(A.len)}</span><span> · 걸어서 ${A.min}분</span><br><span>CCTV ${A.cam}대 · 비상벨 ${A.bell.length}개 · CCTV 없는 구간 ${A.dark}%</span></div>
- <div class="safe"><b style="color:#4ade80">밝은 길</b><span class="big">${fmt(B.len)}</span><span> · 걸어서 ${B.min}분</span><br><span>CCTV ${B.cam}대 · 비상벨 ${B.bell.length}개 · CCTV 없는 구간 ${B.dark}%</span></div></div>
- <p class="hint">${B.len-A.len<5?'가장 빠른 길이 이미 가장 밝은 길이에요.':`${Math.max(1,B.min-A.min)}분 더 걸리고, CCTV는 ${A.cam?(B.cam/A.cam).toFixed(1)+'배':B.cam+'대'} 지나요.`}</p>
- ${bn?`<p class="note">밝은 길에서 지나는 비상벨: ${bn}</p>`:''}<button class="walkb" id="walkb" type="button">밤에 이 길 걸어 보기</button><div class="wstat" id="wstat" hidden></div><p class="note">CCTV·비상벨이 많은 길을 고른 거예요. 실제 안전을 보장하지 않아요.</p>`;
+ map.invalidateSize();map.fitBounds(RS.ls.getBounds().extend(RS.lf.getBounds()),{padding:[30,30],animate:false});
+ const A=stat(f),B=stat(sf),far=A.len>4000,bn=B.bell.slice(0,4).map(q=>esc(q[4]||q[3])).join(', ');
+ $('rr').innerHTML=`<div class="rt"><div><b>가장 빠른 길</b><span class="big">${fmt(A.len)}</span><span> · 걸어서 ${A.min}분</span><br><span>CCTV 지점 ${A.cam}곳 · 비상벨 ${A.bell.length}개 · CCTV 없는 구간 ${A.dark}%</span></div>
+ <div class="safe"><b style="color:#4ade80">밝은 길</b><span class="big">${fmt(B.len)}</span><span> · 걸어서 ${B.min}분</span><br><span>CCTV 지점 ${B.cam}곳 · 비상벨 ${B.bell.length}개 · CCTV 없는 구간 ${B.dark}%</span></div></div>
+ <p class="hint">${B.len-A.len<5?'가장 빠른 길이 이미 가장 밝은 길이에요.':`${B.min>A.min?(B.min-A.min)+'분 더 걸리지만':'걸리는 시간은 비슷하지만'}, ${B.cam>A.cam?`CCTV 지점을 ${B.cam-A.cam}곳 더 지나요.`:'큰길·비상벨 쪽으로 더 걸어요.'}`}</p>
+ ${far?`<p class="note">두 곳이 ${fmt(A.len)} 떨어져 있어요. 원하는 장소가 맞는지 확인해 주세요.</p>`:''}${bn?`<p class="note">밝은 길에서 지나는 비상벨: ${bn}</p>`:''}<button class="walkb" id="walkb" type="button">밤에 이 길 걸어 보기</button><div class="wstat" id="wstat" hidden></div><p class="note">CCTV·비상벨이 많은 길을 고른 거예요. 실제 안전을 보장하지 않아요.</p>`;
  RS.sf=sf;RS.sw=sf.o;$('walkb').onclick=walk}
 }
 </script>
