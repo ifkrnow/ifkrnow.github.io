@@ -24,7 +24,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 main{max-width:480px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(110px + env(safe-area-inset-bottom))}
-h1{font:400 clamp(30px,6vw,44px)/1.1 "Black Han Sans",sans-serif;margin:8px 0 6px}
+h1{font:900 clamp(30px,6.4vw,44px)/1.25 "Noto Sans KR",sans-serif;letter-spacing:-.03em;margin:8px 0 6px;word-break:keep-all}
 .lede{color:var(--sub);margin:0 0 18px}
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 select,input{width:100%;min-height:48px;font:16px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px}
@@ -121,7 +121,7 @@ details.more .in{padding-bottom:16px;display:grid;gap:22px}details.more h3{font-
 <main>
 <header class="top"><b>ifkr<i>.</i>now</b><small>우리 동네 밤길 지도</small></header>
 <div id="inp">
-<div id="introBox"><div class="intro"><h1>우리 동네 밤길,<br>몇 등급일까?</h1><div class="ch" id="introChar" aria-hidden="true"></div></div>
+<div id="introBox"><div class="intro"><h1>우리 동네 밤길,<br>몇 등급일까?</h1><div class="ch" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><radialGradient id="icN" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#2b3f7a"/><stop offset="1" stop-color="#0c1430"/></radialGradient><clipPath id="icCl"><circle cx="100" cy="100" r="100"/></clipPath></defs><g clip-path="url(#icCl)"><rect width="200" height="200" fill="url(#icN)"/><path d="M-10 60 L80 75 L210 40 M30 -10 L55 210 M150 -10 L130 210 M-10 140 L210 128" stroke="#4a5d94" stroke-width="5" fill="none" opacity=".7"/><g fill="#5aa9ff"><circle cx="40" cy="66" r="3.4"/><circle cx="62" cy="40" r="3.4"/><circle cx="160" cy="48" r="3.4"/><circle cx="138" cy="150" r="3.4"/><circle cx="25" cy="138" r="3.4"/><circle cx="175" cy="120" r="3.4"/><circle cx="120" cy="30" r="3.4"/></g><g fill="#ff8a2c"><circle cx="48" cy="100" r="3.6"/><circle cx="152" cy="86" r="3.6"/><circle cx="96" cy="22" r="3.6"/></g><rect x="170" y="70" width="14" height="14" rx="3" fill="#1e3a8a" stroke="#fff" stroke-width="1.6"/><text x="177" y="81" font-size="9" font-weight="900" fill="#fff" text-anchor="middle" font-family="Noto Sans KR">경</text><circle cx="100" cy="100" r="74" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.3"/><path d="M62 210c2-38 22-52 30-74h16c8 22 28 36 30 74z" fill="#fff" stroke="#141010" stroke-width="4.5" stroke-linejoin="round"/><circle cx="100" cy="100" r="40" fill="#fff" stroke="#141010" stroke-width="4.5"/><circle cx="86" cy="96" r="4.6" fill="#141010"/><circle cx="114" cy="96" r="4.6" fill="#141010"/><path d="M90 116q10-6 20 0" stroke="#141010" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M130 70q6 8 0 13q-6-5 0-13z" fill="#9fd3ff" stroke="#141010" stroke-width="2"/><rect x="-5" y="170" width="210" height="40" fill="#3b3a44" stroke="#141010" stroke-width="3"/><rect x="-5" y="166" width="210" height="8" fill="#8a8697" stroke="#141010" stroke-width="3"/></g></svg></div></div>
 <p class="tease">전국 3,554개 동네 중 A등급은 5곳 중 1곳뿐(밤 11시 기준). 우리 동네는?</p>
 <p class="fun">경찰청 범죄 통계(2023~2025) + 동네 CCTV·비상벨·경찰관서 거리로 계산 · 재미로 보는 참고용</p></div>
 <div class="notice"><b>입력한 내용은 저장되지 않아요</b><span>동네·출발지·도착지는 어디에도 저장하지 않고, 등급 계산은 이 폰 안에서 해요. 지도 그림과 장소 이름 검색만 카카오 지도 서버에 요청해요. 이름·연락처·내 위치(GPS)는 받지 않아요.</span></div>
@@ -258,7 +258,7 @@ function finish(){if(!PD)return goStep(2);try{gtag('event','night_result',{crime
 function pickDong(x){if(!x)return;PD=x;next()}
 function initSteps(){optRows('crimes',Object.keys(SIT).map(k=>[k,SIT[k].n,CDESC[k]]),'',v=>{ST.s=v;next()});
  optRows('times',TIME.map((t,i)=>[String(i),t[0],'']),String(ST.t),v=>{ST.t=+v;next()});
- $('introChar').innerHTML=face('B');goStep(1);
+ goStep(1);
  const qp=new URLSearchParams(location.search),qd=DD.find(z=>z.code===qp.get('d'));if(qd&&SIT[qp.get('s')]){ST.s=qp.get('s');const qt=parseInt(qp.get('t'),10);ST.t=qt>=0&&qt<=2?qt:1;PD=qd;SEL={1:true,2:true,3:true,4:true};show(qd)}}
 function openApp(url){const ua=navigator.userAgent;
  if(/Android/i.test(ua)){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.coupang.mobile;S.browser_fallback_url='+encodeURIComponent(url)+';end';return true}
