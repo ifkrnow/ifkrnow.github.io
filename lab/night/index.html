@@ -91,7 +91,7 @@ h2{font-size:17px;margin:0 0 10px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const LV=p=>p>=90?'매우 높음':p>=70?'높음':p>=40?'보통':'낮음';
-const CK={sex:'성범죄',viol:'강력·폭력',theft:'절도',fraud:'사기'};
+const CK={sex:'성범죄',viol:'강력·폭력',theft:'절도'};
 const L_=c=>'https://link.coupang.com/a/'+c;
 const SHOP={alarm:['호신용 경보기','jbtTYutPYy','당기면 큰 소리가 나요. 가방에 달아 두세요.'],lock:['현관문 보조 잠금장치','jbtT39YIU0','빈집 절도는 대부분 문으로 들어와요.'],
  win:['창문 잠금장치','jbtT9z4QZo','저층·베란다 창문은 잠금장치 하나로 막아요.'],cam:['실내용 홈캠','jbtUegI17s','집을 비울 때 폰으로 확인해요.'],
@@ -160,11 +160,7 @@ const SIT={
  theft:{n:'절도·빈집털이',f:d=>.75*(100-d.theft)+.25*d.cam,ti:0,
   why:d=>[`절도 주의 ${LV(d.theft)} (${d.ck} 기준)`,`주민 1천 명당 CCTV ${d.camR}`],
   tip:['여행 전 가까운 지구대·파출소에 「빈집 사전 신고」를 하면 순찰을 더 돌아 줘요(지역마다 운영 방식이 달라요).','택배·우편물이 쌓이지 않게 멈추거나 이웃에게 부탁해요.','창문과 베란다 잠금을 꼭 확인해요. 저층은 창문이 제일 약해요.'],
-  shop:['win','lock','cam'],links:[]},
- fraud:{n:'사기',f:d=>100-d.fraud,ti:0,
-  why:d=>[`사기 주의 ${LV(d.fraud)} (${d.ck} 기준, 전국 상위 ${100-d.fraud}%)`,'택배 주소 확인·자녀 사칭·검찰 사칭 문자가 가장 흔해요.'],
-  tip:['문자 속 링크는 누르지 말고, 가족이 돈을 보내 달라면 꼭 전화로 확인해요.','스미싱 의심 문자는 118(한국인터넷진흥원)에 물어봐요.','돈을 보냈다면 바로 112나 은행에 「지급정지」를 요청해요. 금융감독원 1332에서도 도와줘요.'],
-  shop:[],links:[]}};
+  shop:['win','lock','cam'],links:[]}};
 let ST={s:'sex',w:0,t:1},CX=null;
 const bellPct=(()=>{let f=null;return x=>{if(!f){const v=DD.filter(d=>d.pop>500).map(d=>d.bell/d.pop*1e3).sort((a,b)=>a-b);f=y=>Math.round(100*v.filter(q=>q<y).length/(v.length-1))}return f(x)}})();
 // 동네 자료: 범죄(구) + CCTV·비상벨(동, 주민 수 대비 전국 순위). 자료 미등록 시군구는 가운데값 50
