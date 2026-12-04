@@ -123,7 +123,7 @@ details.more .in{padding-bottom:16px;display:grid;gap:22px}details.more h3{font-
 <div id="inp">
 <div id="introBox"><div class="intro"><h1>우리 동네 밤길,<br>몇 등급일까?</h1><div class="ch" id="introChar" aria-hidden="true"></div></div>
 <p class="tease">전국 3,554개 동네 중 A등급은 5곳 중 1곳뿐(밤 11시 기준). 우리 동네는?</p>
-<p class="fun">경찰청 범죄 통계(2025) + 동네 CCTV·비상벨·경찰관서 거리로 계산 · 재미로 보는 참고용</p></div>
+<p class="fun">경찰청 범죄 통계(2023~2025) + 동네 CCTV·비상벨·경찰관서 거리로 계산 · 재미로 보는 참고용</p></div>
 <div class="notice"><b>입력한 내용은 저장되지 않아요</b><span>동네·출발지·도착지는 어디에도 저장하지 않고, 등급 계산은 이 폰 안에서 해요. 지도 그림과 장소 이름 검색만 OpenStreetMap 서버에 요청해요. 이름·연락처·내 위치(GPS)는 받지 않아요.</span></div>
 <div class="stepbar" id="stepbar"></div>
 <section class="step" id="st1"><h2><em>1</em>어떤 범죄가 걱정되세요?</h2><div class="rows two" id="crimes"></div></section>
@@ -139,7 +139,7 @@ details.more .in{padding-bottom:16px;display:grid;gap:22px}details.more h3{font-
 </div>
 <div class="res" id="res" hidden></div>
 <p class="note" id="load">자료를 불러오는 중…</p>
-<p class="note src">동네를 평가하려는 게 아니라, 밤길에 무엇을 조심하면 되는지 알려 드리려는 사이트예요. 자료: 경찰청 범죄 발생 지역별 통계(2025, 시·군·구), 행정안전부 CCTV정보·안전비상벨위치 표준데이터(2026), 행정안전부 주민등록 인구(2026-10), 행정동 경계(vuski/admdongkor), 지도·길 © OpenStreetMap 기여자(ODbL). 범죄 통계는 「범죄가 일어난 곳」 기준이라 번화가·유흥가처럼 사는 사람보다 오가는 사람이 많은 곳은 높게 나와요. 참고용이며 실제 위험을 판정하지 않아요. 외국인 비율 같은 집단 특성은 넣지 않습니다.</p>
+<p class="note src">동네를 평가하려는 게 아니라, 밤길에 무엇을 조심하면 되는지 알려 드리려는 사이트예요. 자료: 경찰청 범죄 발생 지역별 통계(2023~2025 평균, 시·군·구), 행정안전부 CCTV정보·안전비상벨위치 표준데이터(2026), 행정안전부 주민등록 인구(2026-10), 행정동 경계(vuski/admdongkor), 지도·길 © OpenStreetMap 기여자(ODbL). 범죄 통계는 「범죄가 일어난 곳」 기준이라 번화가·유흥가처럼 사는 사람보다 오가는 사람이 많은 곳은 높게 나와요. 참고용이며 실제 위험을 판정하지 않아요. 외국인 비율 같은 집단 특성은 넣지 않습니다.</p>
 </main>
 <div class="dock"><div class="in"><button class="b2" id="dk2" type="button" hidden>이전</button><button class="b1" id="dk1" type="button">어떤 범죄가 걱정되는지 골라 주세요</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -160,7 +160,7 @@ function openOut(url){const ua=navigator.userAgent;
  if(/iPhone|iPad/i.test(ua)){location.href='x-safari-'+url;setTimeout(()=>{if(document.visibilityState==='visible')location.href=url},1200);return true}return false}
 const RT=['3017059700','4139059600','1168064000'];
 let K,DD=[],CR={},SG={},GEO={},PT={},cur=null,camPct=null,map=null,lay={},mode='view',RD=null,RS={};
-Promise.all([fetch('dongs.json?v=2').then(r=>r.json()),fetch('crime.json?v=2').then(r=>r.json())]).then(([d,c])=>{
+Promise.all([fetch('dongs.json?v=2').then(r=>r.json()),fetch('crime.json?v=3').then(r=>r.json())]).then(([d,c])=>{
  K=d.k;DD=d.d.map(r=>Object.fromEntries(K.map((k,i)=>[k,r[i]])));CR=c.d;
  DD.forEach(x=>{const k=x.sido+'|'+x.sgg;(SG[k]=SG[k]||{site:0,bell:0});SG[k].site+=x.site;SG[k].bell+=x.bell});
  const per=DD.filter(x=>x.pop>500).map(x=>x.cam/x.pop*1e3).sort((a,b)=>a-b);camPct=v=>Math.round(100*per.filter(p=>p<v).length/(per.length-1));
@@ -379,8 +379,8 @@ function show(x){stopWalk();cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=
   </section>
  <section class="blk" id="top"></section>
  <details class="more"><summary>숫자로 자세히 보기</summary><div class="in">
-  <div><h3>범죄 주의 · ${esc(x.ck)} 기준</h3>${rows}<p class="note">숫자는 ${esc(x.ck)}에서 2025년 한 해 경찰에 접수된 건수예요. 주민 수 대비로 전국 평균과 비교했어요. 「높음」은 전국 평균의 약 1.5배 이상, 「매우 높음」은 약 2.3배 이상이에요. 건수가 적은 범죄는 한두 건으로 크게 흔들리지 않게 전국 평균 쪽으로 보정했어요. 상가·유흥가가 많은 곳은 사는 사람보다 오가는 사람이 많아 높게 나올 수 있어요.</p>
-   ${/^인천 (제물포|영종|서해|검단)구$/.test(x.ck)?'<p class="note">인천 '+esc(x.ck.split(' ')[1])+'는 2026년에 새로 생긴 구라, 2025년 통계는 옛 '+(/제물포|영종/.test(x.ck)?'중구·동구':'서구')+'를 합친 숫자예요.</p>':''}<p class="note">시간대별 동네 범죄 통계는 공개되지 않아, 저녁 8시는 한 단계 좋게·새벽 2시는 한 단계 나쁘게 일괄 보정했어요.</p>
+  <div><h3>범죄 주의 · ${esc(x.ck)} 기준</h3>${rows}<p class="note">숫자는 ${esc(x.ck)}에서 2023~2025년 3년 동안 경찰에 접수된 건수의 한 해 평균예요. 주민 수 대비로 전국 평균과 비교했어요. 「높음」은 전국 평균의 약 1.5배 이상, 「매우 높음」은 약 2.3배 이상이에요. 건수가 적은 범죄는 한두 건으로 크게 흔들리지 않게 전국 평균 쪽으로 보정했어요. 상가·유흥가가 많은 곳은 사는 사람보다 오가는 사람이 많아 높게 나올 수 있어요.</p>
+   ${/^인천 (제물포|영종|서해|검단)구$/.test(x.ck)?'<p class="note">인천 '+esc(x.ck.split(' ')[1])+'는 2026년에 새로 생긴 구라, 통계는 옛 '+(/제물포|영종/.test(x.ck)?'중구·동구':'서구')+'를 합친 숫자예요.</p>':''}<p class="note">시간대별 동네 범죄 통계는 공개되지 않아, 저녁 8시는 한 단계 좋게·새벽 2시는 한 단계 나쁘게 일괄 보정했어요.</p>
    <a class="ext" href="https://www.safemap.go.kr/" target="_blank" rel="noopener">생활안전지도에서 동네 범죄 위험 더 보기 (정부 공식)</a></div>
   <div><h3>지켜 주는 것 · ${esc(x.dong)}</h3><div class="kv">
    <div><b>${noC?'–':x.cam.toLocaleString()}</b><span>${noC?'CCTV 자료 미등록':'방범 CCTV 대수'}</span></div>
