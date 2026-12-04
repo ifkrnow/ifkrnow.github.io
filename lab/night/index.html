@@ -82,9 +82,11 @@ header.top{display:flex;align-items:baseline;gap:8px;padding:6px 0 4px}header.to
 .story{margin-top:8px;border-radius:18px;overflow:hidden;background:var(--card);aspect-ratio:9/16;max-width:100%}.story img{width:100%;height:100%;display:block}
 .sendc{width:100%;min-height:54px;border-radius:14px;border:1px solid var(--ink);background:none;color:var(--ink);font:800 16px "Noto Sans KR",sans-serif;cursor:pointer}
 .blk{margin-top:28px}.blk>h2{font-size:20px;margin:0 0 12px}
-.todo{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:t}.todo li{counter-increment:t;display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:16px;line-height:1.6}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:t}.todo li{counter-increment:t;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.5}.todo b{display:block;font-size:17px;word-break:keep-all}.todo span{display:block;color:var(--sub);font-size:15px;margin-top:3px;word-break:keep-all}
 .todo li::before{content:counter(t);font:400 28px/1 "Black Han Sans",sans-serif;color:var(--brand)}
-.pk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.pk b{font-size:18px}.pk p{color:var(--sub);margin:4px 0 0;font-size:15px}
+.pk{background:var(--card);border:2px solid var(--brand);border-radius:16px;padding:18px}.pk .pkk{display:block;color:var(--brand);font-weight:800;font-size:14px}.pk b{display:block;font-size:24px;margin-top:2px}.pk p{color:var(--sub);margin:6px 0 0;font-size:16px;word-break:keep-all}.pk .buy{min-height:56px;font-size:17px;margin-top:14px}.pk .appn{text-align:center;font-size:13px;margin-top:8px}
+.pkjump{display:block;text-align:center;margin-top:12px;padding:10px;color:var(--sub);font-size:15px;text-decoration:underline}
+.alsoh{font-size:16px;margin:18px 0 8px}.alts{list-style:none;margin:0;padding:0;display:grid;gap:8px}.alts a{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}.alts span{flex:1;min-width:0}.alts b{display:block;font-size:16px}.alts small{display:block;color:var(--sub);font-size:13px;word-break:keep-all}.alts i{font-style:normal;font-weight:800;color:var(--brand);white-space:nowrap}
 .subs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.subs a{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
 details.more{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 16px}details.more summary{min-height:56px;display:flex;align-items:center;font-weight:800;font-size:16px;cursor:pointer;list-style:none}details.more summary::after{content:"＋";margin-left:auto;color:var(--sub)}details.more[open] summary::after{content:"－"}
 details.more .in{padding-bottom:16px;display:grid;gap:22px}details.more h3{font-size:16px;margin:0 0 8px}
@@ -189,23 +191,23 @@ const SAFE='https://www.sexoffender.go.kr/';
 const SIT={
  sex:{n:'성범죄',f:d=>.55*(100-d.sex)+.45*d.pro,ti:1,
   why:d=>[`성범죄 주의 ${LV(d.sex)} (${d.ck} 기준, 인구 대비)`,`방범 CCTV ${d.camT} · 안심 비상벨 ${d.bell}${d.bell==='–'?'':'개'}`],
-  tip:['밤에는 밝은 큰길로, 이어폰은 한쪽만 끼고 걸어요.','누가 따라오면 집으로 가지 말고(집을 알려 주게 돼요) 편의점이나 「아동·여성 안전지킴이집」으로 들어가요.','위급하면 112에 전화하고, 말하기 어려우면 버튼을 「똑똑」 두드려요.','일부 지자체(서울 등)는 「안심귀가 스카우트」가 집까지 같이 걸어 줘요. 구청에 물어보세요.'],
+  tip:['밝은 큰길로, 이어폰은 한쪽만|조금 돌아가도 가게 불빛이 있는 길이 안전해요.','따라오면 집 말고 편의점으로|집으로 가면 집을 알려 주게 돼요. 편의점이나 「아동·여성 안전지킴이집」으로 들어가요.','말 못 하면 112 누르고 「똑똑」|전화기를 두드리기만 해도 경찰이 위급 신고로 받아요.'],
   shop:['alarm','light'],links:[[SAFE,'우리 동네 성범죄자 확인하기 (성범죄자 알림e)']]},
  rob:{n:'강도',f:d=>.5*(100-(.6*d.rob+.4*d.viol))+.5*d.pro,ti:1,
   why:d=>[`강도 주의 ${LV(d.rob)} · 강력범죄 ${LV(d.viol)} (${d.ck} 기준)`,`가까운 비상벨 ${d.bell==='–'?'자료 없음':d.bell+'개'} · 방범 CCTV ${d.camT}`],
-  tip:['밤길에 휴대폰·지갑·명품 가방을 드러내지 않아요.','강도를 만나면 버티지 말고 물건부터 줘요. 몸이 먼저예요. 그다음 112.','택배·점검이라며 문을 열라 하면 인터폰으로 먼저 보고, 관리사무소·회사에 전화로 확인해요.','현관문은 보조 잠금까지 걸고, 혼자 있다는 걸 알리지 마세요.'],
+  tip:['휴대폰·지갑은 가방 안에|밤길에 비싼 물건을 드러내지 않는 게 첫 번째예요.','만나면 버티지 말고 물건부터|몸이 먼저예요. 안전한 곳에 간 뒤 112에 신고해요.','「택배·점검」이면 문 열기 전 확인|인터폰으로 먼저 보고, 관리사무소·회사에 전화로 확인해요.'],
   shop:['alarm','door','bellcam'],links:[]},
  asl:{n:'폭행',f:d=>.5*(100-d.asl)+.5*d.pro,ti:1,
   why:d=>[`폭행·상해 주의 ${LV(d.asl)} (${d.ck} 기준, 인구 대비)`,`방범 CCTV ${d.camT} · 비상벨 ${d.bell}${d.bell==='–'?'':'개'}`],
-  tip:['시비가 붙으면 대꾸하지 말고 그 자리를 떠요. 이기는 것보다 피하는 게 안전해요.','술집이 몰린 거리는 새벽에 특히 조심해요.','맞았다면 바로 112, 병원에서 진단서를 받아 두고 근처 CCTV 위치를 기억해요(증거가 돼요).'],
+  tip:['시비가 붙으면 대꾸 말고 떠나기|이기는 것보다 피하는 게 안전해요.','새벽 술집 거리는 돌아가기|폭행은 술자리 근처, 새벽 시간에 몰려요.','맞았다면 112 → 병원 진단서|근처 CCTV 위치를 기억해 두면 증거가 돼요.'],
   shop:['whistle','alarm'],links:[]},
  kill:{n:'칼부림·살인',f:d=>.5*(100-(.5*d.kill+.5*d.viol))+.5*d.pro,ti:1,
   why:d=>[`살인·살인미수 ${LV(d.kill)} · 강력범죄 ${LV(d.viol)} (${d.ck} 기준)`,`방범 CCTV ${d.camT} · 비상벨 ${d.bell}${d.bell==='–'?'':'개'}`,'경찰 통계엔 「칼부림」 항목이 따로 없어서 살인·살인미수 통계로 봐요.'],
-  tip:['흉기를 든 사람을 보면 맞서거나 영상 찍지 말고, 반대쪽으로 뛰어 가게·건물 안으로 들어가요.','숨었다면 문을 잠그고 휴대폰은 무음으로. 전화가 어려우면 문자로 112에 신고할 수 있어요.','다친 사람이 있으면 119에 알리고, 상처를 깨끗한 천으로 세게 눌러 피를 멈춰요.'],
+  tip:['맞서지 말고 반대쪽 건물 안으로|영상 찍지 말고 바로 뛰어 가게·건물로 들어가요.','숨었으면 무음, 문자로 112|문을 잠그고 휴대폰을 무음으로. 문자 신고도 돼요.','다친 사람은 119, 천으로 세게 눌러 지혈|깨끗한 천으로 상처를 꾹 누르고 있어요.'],
   shop:['alarm','whistle'],links:[]},
  theft:{n:'절도·빈집털이',f:d=>.75*(100-d.theft)+.25*d.cam,ti:0,
   why:d=>[`절도 주의 ${LV(d.theft)} (${d.ck} 기준)`,`주민 1천 명당 CCTV ${d.camR}`],
-  tip:['여행 전 가까운 지구대·파출소에 「빈집 사전 신고」를 하면 순찰을 더 돌아 줘요(지역마다 운영 방식이 달라요).','택배·우편물이 쌓이지 않게 멈추거나 이웃에게 부탁해요.','창문과 베란다 잠금을 꼭 확인해요. 저층은 창문이 제일 약해요.'],
+  tip:['여행 전 「빈집 사전 신고」|가까운 지구대·파출소에 알리면 순찰을 더 돌아 줘요(지역마다 달라요).','택배·우편물 쌓이지 않게|배송을 멈추거나 이웃에게 부탁해요.','저층 창문·베란다 잠금 확인|빈집털이는 창문으로 가장 많이 들어와요.'],
   shop:['win','lock','cam'],links:[]}};
 let ST={s:'sex',w:0,t:1},CX=null;
 const bellPct=(()=>{let f=null;return x=>{if(!f){const v=DD.filter(d=>d.pop>500).map(d=>d.bell/d.pop*1e3).sort((a,b)=>a-b);f=y=>Math.round(100*v.filter(q=>q<y).length/(v.length-1))}return f(x)}})();
@@ -237,6 +239,10 @@ function pickDong(x){if(!x)return;PD=x;next()}
 function initSteps(){optRows('crimes',Object.keys(SIT).map(k=>[k,SIT[k].n,CDESC[k]]),'',v=>{ST.s=v;next()});
  optRows('times',TIME.map((t,i)=>[String(i),t[0],'']),String(ST.t),v=>{ST.t=+v;next()});
  $('introChar').innerHTML=face('B');goStep(1)}
+function openApp(url){const ua=navigator.userAgent;
+ if(/Android/i.test(ua)){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.coupang.mobile;S.browser_fallback_url='+encodeURIComponent(url)+';end';return true}
+ if(INAPP&&/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);return true}
+ return INAPP&&openOut(url)}
 // ── 같은 시·구(또는 시·도) 안에서 고른 범죄 기준으로 안전한 동네 TOP 5 — 위험 순위는 만들지 않음 ──
 let TOPS='sido';
 function renderTop(adj){const {x}=CX,S_=SIT[ST.s],C_=cut(ST.s),gr=v=>v>=C_[0]?'A':v>=C_[1]?'B':v>=C_[2]?'C':v>=C_[3]?'D':'E';
@@ -256,13 +262,14 @@ function renderSit(){const {x}=CX,S_=SIT[ST.s],d=dat(x);
  const rk=Math.max(1,Math.min(100,Math.round(100*C_.v.filter(q=>q>raw).length/C_.v.length)+1));renderTop(raw-S_.f(d));
  const mp=d[ST.s]??d.viol,lead=`${S_.n} 주의는 ${LV(mp)}, 동네를 지켜 주는 CCTV·비상벨은 ${d.pro>=60?'많은':d.pro>=35?'보통인':'적은'} 편이에요.`;
  const sh=S_.shop.map(k=>SHOP[k]),main=sh[0];
- $('sit').innerHTML=`<h2>지금 할 일 ${Math.min(3,S_.tip.length)}가지</h2><ol class="todo">${S_.tip.slice(0,3).map(t=>`<li><span>${esc(t)}</span></li>`).join('')}</ol>
+ $('sit').innerHTML=`<h2>지금 할 일 ${Math.min(3,S_.tip.length)}가지</h2><ol class="todo">${S_.tip.slice(0,3).map(t=>{const[h,b]=t.split('|');return`<li><div><b>${esc(h)}</b>${b?`<span>${esc(b)}</span>`:''}</div></li>`}).join('')}</ol>
   ${S_.links.map(([u,t])=>`<a class="ext" href="${u}" target="_blank" rel="noopener">${esc(t)}</a><p class="note">성범죄자 정보는 법으로 공식 사이트에서만 볼 수 있어요(본인 인증 후 확인).</p>`).join('')}
-  ${main?`<div class="blk" style="margin-top:22px"><h2>이 범죄 1순위 준비물</h2><div class="pk"><b>${main[0]}</b><p>${main[2]}</p><a class="buy" href="${L_(main[1])}" target="_blank" rel="sponsored noopener">쿠팡에서 ${main[0]} 보기</a>
-   ${sh.length>1?`<div class="subs">${sh.slice(1).map(z=>`<a class="buy2" href="${L_(z[1])}" target="_blank" rel="sponsored noopener">${z[0]}</a>`).join('')}</div>`:''}</div>
-   <p class="note">${INAPP?'안 열리면 오른쪽 위 ⋯ → 외부 브라우저로 열기. ':''}쿠팡 파트너스 활동으로 일정액의 수수료를 받아요. 가스 분사기·전기충격기는 소지 허가가 필요할 수 있어 추천하지 않아요.</p></div>`:''}`;
- $('sit').querySelectorAll('a.buy,a.buy2').forEach(a=>a.onclick=e=>{try{gtag('event','coupang_click',{from:'night_'+ST.s})}catch(_){}if(INAPP&&openOut(a.href))e.preventDefault()});
- CARD={g,cond,place:x.sgg+' '+x.dong,lead,why:S_.why(d),tip:S_.tip[0],cam:d.camT,bell:d.bell,rank:`전국 동네 100곳 중 안전한 순서로 ${rk}번째`,rk};$('cardv').hidden=true;
+  ${main?`<div class="blk" id="pk" style="margin-top:30px"><h2>밤길 가방에 하나만 넣는다면</h2><div class="pk"><small class="pkk">${esc(S_.n)} 대비 1순위</small><b>${main[0]}</b><p>${main[2]}</p>
+   <a class="buy" href="${L_(main[1])}" target="_blank" rel="sponsored noopener">쿠팡 앱에서 ${main[0]} 보기 ›</a><p class="appn">누르면 쿠팡 앱이 열려요 · 앱이 없으면 쿠팡 웹으로</p></div>
+   ${sh.length>1?`<h3 class="alsoh">같이 챙기면 좋은 것</h3><ul class="alts">${sh.slice(1).map(z=>`<li><a class="buy2" href="${L_(z[1])}" target="_blank" rel="sponsored noopener"><span><b>${z[0]}</b><small>${z[2]}</small></span><i>쿠팡 ›</i></a></li>`).join('')}</ul>`:''}
+   <p class="note">이 글은 쿠팡 파트너스 활동으로 일정액의 수수료를 받아요. 가스 분사기·전기충격기는 소지 허가가 필요할 수 있어 추천하지 않아요.</p></div>`:''}`;
+ $('sit').querySelectorAll('a.buy,a.buy2').forEach(a=>a.onclick=e=>{try{gtag('event','coupang_click',{from:'night_'+ST.s})}catch(_){}if(openApp(a.href))e.preventDefault()});
+ CARD={g,cond,place:x.sgg+' '+x.dong,lead,why:S_.why(d),tip:S_.tip[0].split('|')[0],cam:d.camT,bell:d.bell,rank:`전국 동네 100곳 중 안전한 순서로 ${rk}번째`,rk};$('cardv').hidden=true;
  const me=CARD;makeCard().then(b=>{if(CARD!==me||!b)return;const im=$('cardImg');if(!im)return;im.src=URL.createObjectURL(b);im.alt=`${me.place} ${me.cond} ${me.g}등급. ${me.lead}`})}
 // ── 결과 카드(1080×1920): 위기 시뮬레이터와 같은 톤, 인스타 스토리용 ──
 let CARD=null;const SITE=location.origin+location.pathname;
@@ -338,6 +345,7 @@ function show(x){cur=x;mode='view';RD=null;RS={};RD_LOADING=false;PL=[];PLX=[];c
  $('res').innerHTML=`<div class="stepbar" id="rbar"></div>
  <div class="story"><img id="cardImg" alt=""></div>
  <div style="margin-top:12px"><button class="sendc" id="bsave" type="button">카드 저장 · 인스타 스토리 올리기</button><div class="cardv" id="cardv" hidden></div></div>
+ <a class="pkjump" href="#pk">이 동네 밤길 준비물 보기 ↓</a>
  <section class="blk" id="sit"></section>
  <section class="blk"><h2>${esc(x.dong)} 밝은 길 지도</h2>
   <p class="hint" id="rh">길 자료를 불러오는 중이에요…</p>
